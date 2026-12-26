@@ -15,8 +15,8 @@ export const brand = {
   // TEMPORARY: a number for testing, not the shop's. Replace it before customers use the website
   whatsapp: '96170769793' as string | null,
   // As people should read it: '+961 3 123 456'
-  phone: null as string | null,
-  address: null as Both | null,
+  phone: '+961 7 742 057' as string | null,
+  address: { en: 'South entrance of the city', ar: 'مدخل المدينة الجنوبي' } as Both | null,
   hours: null as Both | null,
   delivery: null as Both | null,
   // When people get their money back

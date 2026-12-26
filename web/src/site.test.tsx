@@ -528,7 +528,9 @@ test('a link from an email opens its own page and works once', async () => {
 
 test('unconfirmed facts are marked, and a wrong address has a way home', () => {
   open('/about');
-  expect(screen.getByText('To confirm: Phone')).toBeTruthy();
+  expect(screen.getByText('To confirm: Opening hours')).toBeTruthy();
+  expect(screen.getByRole('link', { name: '+961 7 742 057' }).getAttribute('href')).toBe('tel:+9617742057');
+  expect(screen.getByText(/South entrance/)).toBeTruthy();
   cleanup();
   open('/constructor');
   expect(screen.getByRole('link', { name: 'Go to the home page' })).toBeTruthy();
