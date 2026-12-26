@@ -5,6 +5,7 @@ import { nameLines } from './art';
 import { whatsappOrder } from './basket';
 import { LanguageProvider } from './language';
 import { Site } from './Site';
+import { Fact } from './Visit';
 import { whatsappLink, when } from './whatsapp';
 
 const json = (body: object, status = 200) => new Response(JSON.stringify(body), { status });
@@ -526,9 +527,17 @@ test('a link from an email opens its own page and works once', async () => {
   expect(within(screen.getByRole('main')).getByRole('link', { name: 'Sign in' }).getAttribute('href')).toBe('/account');
 });
 
-test('unconfirmed facts are marked, and a wrong address has a way home', () => {
+test('facts about the shop are shown, unconfirmed ones are marked, and a wrong address has a way home', () => {
+  render(
+    <LanguageProvider>
+      <Fact value={null} what="Phone" />
+    </LanguageProvider>,
+  );
+  expect(screen.getByText('To confirm: Phone')).toBeTruthy();
+  cleanup();
   open('/about');
-  expect(screen.getByText('To confirm: Opening hours')).toBeTruthy();
+  expect(screen.getByText('8 am to 6 pm')).toBeTruthy();
+  expect(screen.getByText(/nearby towns/)).toBeTruthy();
   expect(screen.getByRole('link', { name: '+961 7 742 057' }).getAttribute('href')).toBe('tel:+9617742057');
   expect(screen.getByText(/South entrance/)).toBeTruthy();
   cleanup();
@@ -566,7 +575,7 @@ test('the phone number can be typed with Arabic digits, and the last order fills
   await vi.waitFor(() => expect(screen.getByLabelText<HTMLInputElement>('Your name').value).toBe('Sara'));
   expect(screen.getByLabelText<HTMLInputElement>('Where should we bring it?').value).toBe('Main street 1');
   // The cost of delivery is not known yet, and not part of the total
-  expect(screen.getByText(/^Delivery is not in the prices/)).toBeTruthy();
+  expect(screen.getByText(/Delivery is not in the prices/)).toBeTruthy();
   type('Phone number', '٧٠ ١٢٣ ٤٥٦');
   type('For which day?', '2030-01-05');
   press('Order now');
@@ -704,7 +713,7 @@ test('the home page answers the doubts, and the legal pages say what is still op
   expect(screen.getByRole('heading', { name: 'Your account and orders' })).toBeTruthy();
   cleanup();
   open('/terms');
-  expect(screen.getByText('To confirm: Rules for refunds')).toBeTruthy();
+  expect(screen.getByText(/2 days or more before/)).toBeTruthy();
   cleanup();
   // Without a server there are no accounts to write about
   vi.stubEnv('MODE', 'static');

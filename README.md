@@ -16,8 +16,8 @@ and send the order on WhatsApp. With an account they can also order on the websi
 
 While something is missing, the website shows a yellow "Draft" bar and marks the missing details.
 
-- [ ] Replace the temporary WhatsApp number in `web/src/brand.ts` with the shop's own
-- [ ] Fill in `web/src/brand.ts`: WhatsApp number, phone, address, hours, delivery, days ahead. `null` means not confirmed
+- [ ] Send a test order: `whatsapp` in `web/src/brand.ts` is the shop's landline, and orders arrive only if it has WhatsApp
+- [ ] The shop checks `web/src/brand.ts`: phone, address, hours (every day?), delivery, refunds (a proposal). Days ahead is still missing. `null` means not confirmed
 - [ ] The shop confirms: currency, Arabic texts and Arabic name, the gold color and the cake colors
 - [ ] The original logo file (`web/src/Logo.tsx` is redrawn from a small picture) and a petit four photo
 - [ ] The shop agrees to every photo, and so does the person in the kitchen photo

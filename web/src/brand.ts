@@ -12,15 +12,19 @@ export const brand = {
   onlineOrders: true,
 
   // Digits only, with the country code: '9613123456'
-  // TEMPORARY: a number for testing, not the shop's. Replace it before customers use the website
-  whatsapp: '96170769793' as string | null,
+  // The same as the phone. Orders arrive only if this number has WhatsApp: send it a test message first
+  whatsapp: '9617742057' as string | null,
   // As people should read it: '+961 3 123 456'
   phone: '+961 7 742 057' as string | null,
   address: { en: 'South entrance of the city', ar: 'مدخل المدينة الجنوبي' } as Both | null,
-  hours: null as Both | null,
-  delivery: null as Both | null,
+  hours: { en: '8 am to 6 pm', ar: 'من 8 صباحاً حتى 6 مساءً' } as Both | null,
+  delivery: { en: 'We deliver in Tyre and nearby towns.', ar: 'نوصل في صور والبلدات القريبة.' } as Both | null,
   // When people get their money back
-  refunds: null as Both | null,
+  // A proposal, not yet agreed by the shop
+  refunds: {
+    en: 'Cancel 2 days or more before the day of your order, and you get back everything you paid. Later than that, we have already started on a cake made for you, so we cannot refund it. If something is wrong or damaged, send us a photo on WhatsApp the same day: we make it again or give your money back.',
+    ar: 'إذا ألغيت طلبك قبل موعده بيومين أو أكثر، نعيد لك كل ما دفعته. بعد ذلك نكون قد بدأنا بتحضير الكيك الخاص بك، فلا يمكننا إعادة ثمنه. إذا كان في الطلب خطأ أو ضرر، أرسل لنا صورة عبر واتساب في اليوم نفسه: نحضّره من جديد أو نعيد لك المال.',
+  } as Both | null,
   // true once someone who knows the law has read the texts under "legal" in texts.ts
   legalReviewed: false,
   // true once the shop has checked every name, price and ingredient at /staff
