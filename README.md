@@ -1,5 +1,7 @@
 # Oriental Pâtisserie
 
+**This is the redesign copy.** The site in use is in `oriental-patisserie`. Fixes there do not arrive here by themselves.
+
 Website of a pastry shop in Tyre, Lebanon, in Arabic and English. Visitors see the menu, describe a cake
 and send the order on WhatsApp. Staff sign in at `/staff` to change the menu, prices and pictures, and to
 read messages. Built on the Business Template, so accounts, security and deployment work the same way.
