@@ -33,3 +33,16 @@ test('a web page instead of data is an error', async () => {
   vi.stubGlobal('fetch', async () => new Response('<!doctype html>', { headers }));
   await expect(api('items')).rejects.toThrow('Server is not reachable');
 });
+
+test('the server hears the language of the page, for emails', async () => {
+  const fetched = vi.fn<(path: string, init: RequestInit) => Promise<Response>>(async () => new Response('{}'));
+  vi.stubGlobal('fetch', fetched);
+  vi.stubGlobal('document', { documentElement: { lang: 'ar' } });
+  await api('orders');
+  expect(fetched.mock.calls[0][1].headers).toMatchObject({ 'Accept-Language': 'ar' });
+});
+
+test('too many tries is said in plain words, everywhere', async () => {
+  reply(429, { message: 'ThrottlerException: Too Many Requests' });
+  await expect(api('contact', 'POST', {})).rejects.toThrow('Too many tries. Wait a minute, then try again.');
+});

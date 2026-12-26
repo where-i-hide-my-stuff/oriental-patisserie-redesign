@@ -45,5 +45,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
 export function useLanguage() {
   const { language, setLanguage } = useContext(Context);
-  return { language, setLanguage, t: texts[language] };
+  const t = texts[language];
+  // The server answers in English
+  const explain = (message: string) => t.account.errors[message] ?? (t.account.otherError || message);
+  return { language, setLanguage, t, explain };
 }

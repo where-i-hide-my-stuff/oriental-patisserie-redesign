@@ -1,11 +1,12 @@
 import { useState } from 'react';
+import { EmptyBox } from '../art';
 import { needsForm } from '../basket';
 import { brand } from '../brand';
 import { Category, categories, Item, localText, picture } from '../item';
 import { useLanguage } from '../language';
 import { Logo } from '../Logo';
-import { money } from '../money';
 import { PageTop } from '../PageTop';
+import { Price } from '../Price';
 import { AddToBasket } from '../Quantity';
 import { Link } from '../router';
 import { useMenu } from '../useMenu';
@@ -14,7 +15,7 @@ import { whatsappLink } from '../whatsapp';
 const isGroup = (value: string | null): value is Category => categories.some((category) => category === value);
 
 export function Menu({ query }: { query: URLSearchParams }) {
-  const { language, t } = useLanguage();
+  const { language, t, explain } = useLanguage();
   const { items, failed, retry } = useMenu();
   const asked = query.get('group');
   const [picked, setPicked] = useState<Category | 'ALL'>(isGroup(asked) ? asked : 'ALL');
@@ -31,7 +32,7 @@ export function Menu({ query }: { query: URLSearchParams }) {
         {failed ? (
           <div role="alert" className="notice">
             <p>
-              {t.menu.failed} <span dir="auto">{failed}</span>
+              {t.menu.failed} {explain(failed)}
             </p>
             <button className="button" onClick={retry}>
               {t.menu.retry}
@@ -41,6 +42,7 @@ export function Menu({ query }: { query: URLSearchParams }) {
           <p role="status">{t.menu.loading}</p>
         ) : !items.length ? (
           <div className="notice">
+            <EmptyBox />
             <p>{t.menu.empty}</p>
             <a className="button" href={whatsappLink(t.message.fresh)} target="_blank" rel="noreferrer">
               {t.menu.ask}
@@ -86,15 +88,16 @@ function MenuItem({ item, language }: { item: Item; language: 'en' | 'ar' }) {
   const { t } = useLanguage();
   const { name, description } = localText(item, language);
   return (
-    <li>
-      <div className="item-picture">
-        {photo ? <img src={photo} alt="" width="800" height="800" loading="lazy" /> : <Logo />}
+    <li className="group">
+      <div className="picture relative">
+        <div className="item-picture">
+          {photo ? <img src={photo} alt="" width="800" height="800" loading="lazy" /> : <Logo />}
+        </div>
+        {!!item.priceCents && <Price cents={item.priceCents} />}
       </div>
       <div className="item-text">
         <h3 dir="auto">{name}</h3>
-        <p className="price">
-          <bdi>{item.priceCents ? money(item.priceCents) : t.menu.askPrice}</bdi>
-        </p>
+        {!item.priceCents && <p className="price">{t.menu.askPrice}</p>}
         {description && <p dir="auto">{description}</p>}
       </div>
       {/* A cake needs its details first */}

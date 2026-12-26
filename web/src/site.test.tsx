@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { nameLines } from './art';
 import { whatsappOrder } from './basket';
@@ -29,6 +29,8 @@ function open(address: string) {
     </LanguageProvider>,
   );
 }
+
+const nav = (name: string) => within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name });
 
 beforeEach(() => {
   localStorage.clear();
@@ -113,7 +115,7 @@ test('the name typed on the home page is on the drawn cake and goes along to the
 
 test('the writing is on the cake and the order goes to WhatsApp', () => {
   open('/order');
-  expect(screen.getByRole('link', { name: 'Order a cake' }).getAttribute('aria-current')).toBe('page');
+  expect(nav('Order a cake').getAttribute('aria-current')).toBe('page');
   for (const [label, value] of [
     ['Writing on the cake (optional)', 'Haidar'],
     ['For how many people?', '12'],
@@ -242,6 +244,7 @@ function shop({ signedIn = false, items = [] as object[], orders = [] as object[
     if (init?.method !== 'GET') state.sent.push({ path: `${init?.method} ${path}`, body });
     if (path === 'auth/me')
       return state.signedIn ? json({ email: 'sara@example.com', role }) : json({ message: 'Unauthorized' }, 401);
+    if (state.fail === 'offline') throw new TypeError('offline');
     if (state.fail) return json({ message: state.fail }, 400);
     if (path === 'auth/login') {
       if (state.code && !body.code)
@@ -376,9 +379,9 @@ test('a basket is ordered on the website, with cakes of one kind counted togethe
     type('For how many people?', '10');
     press(/^Add to basket/);
     await screen.findByRole('heading', { level: 1, name: 'Your basket' });
-    fireEvent.click(screen.getByRole('link', { name: 'Order a cake' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Choose more' }));
+    if (name === 'Sara') fireEvent.click(nav('Order a cake'));
   }
-  fireEvent.click(screen.getByRole('link', { name: 'Menu' }));
   fireEvent.click(await screen.findByRole('button', { name: 'Add to basket: Croissant' }));
   fireEvent.click(screen.getByRole('link', { name: /See my basket/ }));
   // The day from the first cake is remembered
@@ -520,7 +523,7 @@ test('a link from an email opens its own page and works once', async () => {
   expect(await screen.findByText('Your password is changed.')).toBeTruthy();
   expect(server.sent[0].body).toEqual({ token: 'abc-123', newPassword: 'password123' });
   expect(location.hash).toBe('');
-  expect(screen.getAllByRole('link', { name: 'Sign in' }).at(-1)?.getAttribute('href')).toBe('/account');
+  expect(within(screen.getByRole('main')).getByRole('link', { name: 'Sign in' }).getAttribute('href')).toBe('/account');
 });
 
 test('unconfirmed facts are marked, and a wrong address has a way home', () => {
@@ -543,7 +546,166 @@ test('the static version shows the menu without a server, and no form or staff l
   fireEvent.click(screen.getByRole('button', { name: 'Add to basket: Croissant' }));
   fireEvent.click(screen.getByRole('link', { name: /See my basket/ }));
   expect(await screen.findByRole('button', { name: 'Send my order on WhatsApp' })).toBeTruthy();
-  fireEvent.click(screen.getByRole('link', { name: 'Contact' }));
+  cleanup();
+  open('/about');
   expect(screen.queryByLabelText('Your message')).toBeNull();
   expect(fetched).not.toHaveBeenCalled();
+});
+
+test('the phone number can be typed with Arabic digits, and the last order fills in the rest', async () => {
+  const server = shop({
+    signedIn: true,
+    items: shopItems,
+    orders: [{ id: 3, customerName: 'Sara', phone: '03 111 222', address: 'Main street 1' }],
+  });
+  localStorage.setItem('basket', JSON.stringify({ lines: [{ id: 'x', item: 4, name: 'Croissant', quantity: 2 }] }));
+  open('/basket');
+  fireEvent.click(await screen.findByLabelText('Delivery, if possible'));
+  await vi.waitFor(() => expect(screen.getByLabelText<HTMLInputElement>('Your name').value).toBe('Sara'));
+  expect(screen.getByLabelText<HTMLInputElement>('Where should we bring it?').value).toBe('Main street 1');
+  // The cost of delivery is not known yet, and not part of the total
+  expect(screen.getByText(/^Delivery is not in the prices/)).toBeTruthy();
+  type('Phone number', '٧٠ ١٢٣ ٤٥٦');
+  type('For which day?', '2030-01-05');
+  press('Order now');
+  await screen.findByRole('heading', { name: 'Order #7 is with the shop' });
+  expect(server.sent[0].body.phone).toBe('70 123 456');
+});
+
+test('staff ordering something never get the name and phone of a customer', async () => {
+  shop({
+    signedIn: true,
+    role: 'STAFF',
+    items: shopItems,
+    orders: [{ id: 3, customerName: 'Sara', phone: '03 111 222', address: null }],
+  });
+  localStorage.setItem('basket', JSON.stringify({ lines: [{ id: 'x', item: 4, name: 'Croissant', quantity: 2 }] }));
+  open('/basket');
+  expect((await screen.findByLabelText<HTMLInputElement>('Your name')).value).toBe('');
+  await new Promise((done) => setTimeout(done, 20));
+  expect(screen.getByLabelText<HTMLInputElement>('Your name').value).toBe('');
+});
+
+test('without an answer the customer hears that trying again is safe', async () => {
+  const server = shop({ signedIn: true, items: shopItems });
+  localStorage.setItem('basket', JSON.stringify({ lines: [{ id: 'x', item: 4, name: 'Croissant', quantity: 2 }] }));
+  open('/basket');
+  await screen.findByLabelText('Your name');
+  type('Your name', 'Sara');
+  type('Phone number', '70 123 456');
+  type('For which day?', '2030-01-05');
+  server.fail = 'offline';
+  press('Order now');
+  expect((await screen.findByRole('alert')).textContent).toMatch(/will not order twice/);
+  expect(screen.getByRole('link', { name: 'See my orders' })).toBeTruthy();
+});
+
+test('a field is checked when the person leaves it, and the message goes away while they fix it', () => {
+  open('/order');
+  const people = screen.getByLabelText('For how many people?');
+  fireEvent.blur(people);
+  // Only passing by is not a mistake
+  expect(people.getAttribute('aria-invalid')).toBeNull();
+  type('For how many people?', 'many');
+  expect(screen.queryByText('Write a number from 1 to 1000.')).toBeNull();
+  fireEvent.blur(people);
+  expect(screen.getByText('Write a number from 1 to 1000.')).toBeTruthy();
+  expect(people.getAttribute('aria-invalid')).toBe('true');
+  type('For how many people?', '١٢');
+  expect(screen.queryByText('Write a number from 1 to 1000.')).toBeNull();
+  expect(screen.getByLabelText<HTMLInputElement>('For how many people?').value).toBe('12');
+});
+
+test('sending an unfinished form shows what is missing, in the language of the page', () => {
+  open('/order');
+  press('العربية');
+  press('أرسل طلبي عبر واتساب');
+  expect(screen.getAllByText('هذا الحقل ناقص.').length).toBe(2);
+  expect(document.activeElement).toBe(screen.getByLabelText('لكم شخص؟'));
+});
+
+test('the password can be shown', async () => {
+  shop();
+  open('/account');
+  const field = await screen.findByLabelText<HTMLInputElement>('Password');
+  expect(field.type).toBe('password');
+  press('Show password');
+  expect(field.type).toBe('text');
+  expect(field.getAttribute('autocapitalize')).toBe('none');
+  press('Show password');
+  expect(field.type).toBe('password');
+});
+
+test('what was typed about a cake is still there after signing in', async () => {
+  shop({ items: shopItems });
+  open('/order?cake=Cortina');
+  await screen.findByRole('heading', { name: 'Cortina' });
+  type('Writing on the cake (optional)', 'Haidar');
+  fireEvent.click(await screen.findByRole('link', { name: 'Sign in first' }));
+  type('Email', 'sara@example.com');
+  type('Password', 'password123');
+  press('Sign in');
+  expect((await screen.findByLabelText<HTMLInputElement>('Writing on the cake (optional)')).value).toBe('Haidar');
+});
+
+test('errors nobody translated get a general message in Arabic', async () => {
+  localStorage.setItem('language', 'ar');
+  vi.stubGlobal('fetch', async () => json({ message: 'Down' }, 500));
+  open('/menu');
+  const { textContent } = await screen.findByRole('alert');
+  expect(textContent).toMatch(/لم ينجح ذلك/);
+  expect(textContent).not.toMatch(/Down/);
+});
+
+test('while paying attention to the basket or signing in, nothing leads away', async () => {
+  shop({ items: shopItems });
+  open('/menu');
+  expect(nav('Menu')).toBeTruthy();
+  const bottom = () => screen.queryByRole('navigation', { name: 'At the bottom' });
+  expect(within(bottom()!).getByRole('link', { name: 'Order a cake' })).toBeTruthy();
+  // The basket is always in the same place
+  expect(screen.getByRole('link', { name: 'Basket' }).getAttribute('href')).toBe('/basket');
+  fireEvent.click(await screen.findByRole('button', { name: 'Add to basket: Croissant' }));
+  fireEvent.click(screen.getByRole('link', { name: 'Basket 1' }));
+  expect(await screen.findByRole('heading', { level: 1, name: 'Your basket' })).toBeTruthy();
+  expect(screen.queryByRole('navigation', { name: 'Main' })).toBeNull();
+  expect(bottom()).toBeNull();
+  cleanup();
+  open('/account');
+  await screen.findByLabelText('Email');
+  expect(screen.queryByRole('navigation', { name: 'Main' })).toBeNull();
+});
+
+test('the settings show what is set, and a new email needs its link', async () => {
+  const server = shop({ signedIn: true });
+  open('/account');
+  expect(await screen.findByText('sara@example.com')).toBeTruthy();
+  type('New email', 'new@example.com');
+  const email = screen.getByLabelText('New email').closest('form')!;
+  fireEvent.change(within(email).getByLabelText('Current password'), { target: { value: 'password123' } });
+  fireEvent.click(within(email).getByRole('button', { name: 'Change email' }));
+  expect(await screen.findByText('Open the link we sent to the new address.')).toBeTruthy();
+  expect(server.sent[0]).toEqual({
+    path: 'POST auth/email',
+    body: { newEmail: 'new@example.com', password: 'password123' },
+  });
+});
+
+test('the home page answers the doubts, and the legal pages say what is still open', () => {
+  shop();
+  open('/');
+  expect(screen.getByRole('heading', { name: 'Before you order' })).toBeTruthy();
+  expect(screen.getByText('Do I pay now?')).toBeTruthy();
+  cleanup();
+  open('/privacy');
+  expect(screen.getByText(/needs legal review/)).toBeTruthy();
+  expect(screen.getByRole('heading', { name: 'Your account and orders' })).toBeTruthy();
+  cleanup();
+  open('/terms');
+  expect(screen.getByText('To confirm: Rules for refunds')).toBeTruthy();
+  cleanup();
+  // Without a server there are no accounts to write about
+  vi.stubEnv('MODE', 'static');
+  open('/privacy');
+  expect(screen.queryByRole('heading', { name: 'Your account and orders' })).toBeNull();
 });

@@ -84,6 +84,15 @@ export function CakeBox({ name, color = 'raspberry', label }: CakeProps) {
   );
 }
 
+// The open box with nothing in it, for empty pages
+export function EmptyBox() {
+  return (
+    <svg className="cake-box empty-box" viewBox="0 -130 600 734" aria-hidden="true">
+      <Paper>{null}</Paper>
+    </svg>
+  );
+}
+
 // The same cake without the box
 export function CakeTop({ name, color = 'cocoa', label }: CakeProps) {
   return (

@@ -56,7 +56,7 @@ export function DesignSwitch() {
   const { design, setDesign } = useDesign();
   const { t } = useLanguage();
   return (
-    <div role="group" aria-label={t.design.label} className="ms-auto flex shrink-0 rounded-full bg-white text-ink">
+    <div role="group" aria-label={t.design.label} className="flex shrink-0 rounded-full bg-white text-ink">
       {designs.map((name) => (
         <button
           key={name}

@@ -1,13 +1,25 @@
 // Every text a visitor reads, in both languages
 export type Language = 'en' | 'ar';
 
+// A part of a legal page
+type Part = { heading: string; text: string; only?: 'accounts' | 'server' };
+
 const en = {
-  nav: { label: 'Main', home: 'Home', menu: 'Menu', order: 'Order a cake', about: 'Contact' },
+  nav: {
+    label: 'Main',
+    home: 'Home',
+    menu: 'Menu',
+    order: 'Order a cake',
+    about: 'Contact',
+    bottom: 'At the bottom',
+    privacy: 'Privacy',
+    terms: 'Terms and refunds',
+  },
   tagline: 'Pastry shop in Tyre since 1992',
   otherLanguage: 'العربية',
   design: { label: 'Design', chocolate: 'Chocolate', box: 'Gift box' },
   skip: 'Skip to the content',
-  draft: 'Draft. Yellow details are not confirmed.',
+  draft: 'Draft website',
   toConfirm: (what: string) => `To confirm: ${what}`,
   titles: {
     home: 'Custom cakes, croissants and petit four in Tyre',
@@ -16,6 +28,8 @@ const en = {
     basket: 'Your basket',
     about: 'Contact',
     account: 'Your account',
+    privacy: 'Privacy',
+    terms: 'Terms and refunds',
     missing: 'Page not found',
   },
   home: {
@@ -27,6 +41,8 @@ const en = {
       PETIT_FOUR: 'Small sweets to share with your guests.',
     },
     cakePhoto: 'Chocolate cake with almonds, chocolate curls and a strawberry',
+    cakeCaption: 'Our chocolate almond cake',
+    cortinaCaption: 'Our Cortina, with strawberries and chopped nuts',
     kitchenPhoto: 'A pastry chef filling a chocolate tart next to a chocolate roll',
     kitchenHeading: 'Sweet moments since 1992',
     kitchenText: 'Made by hand in our kitchen in Tyre.',
@@ -36,10 +52,34 @@ const en = {
     moreLabel: 'Also from our kitchen',
     stepsHeading: 'How to order',
     noAccount: 'No account needed, and nothing to pay on this website.',
+    doubtsHeading: 'Before you order',
+    doubts: [
+      [
+        'Can you make the cake I have in mind?',
+        'Yes, we take custom orders. Describe it in the order, and send us pictures of it on WhatsApp.',
+      ],
+      [
+        'What will it cost?',
+        'The menu shows the price of our own cakes. For a cake you describe, we answer with the price before anything is made.',
+      ],
+      ['Do I pay now?', 'No. You pay the shop, not this website. Your order counts once we answer.'],
+    ],
     howHeading: 'See your name on the cake',
     tryLabel: 'What should we write on it?',
     onCake: 'Happy birthday',
     steps: ['You choose the cake and the day', 'You send us the order on WhatsApp', 'We answer with the price'],
+  },
+  form: {
+    missing: 'This field is missing.',
+    wrong: 'Check what you wrote here.',
+    email: 'Write an email address like name@example.com.',
+    short: (letters: number) => `Write ${letters} characters or more.`,
+    people: 'Write a number from 1 to 1000.',
+    phone: 'Write a number like 70 123 456.',
+    day: 'Choose a later day.',
+    show: 'Show',
+    hide: 'Hide',
+    showPassword: 'Show password',
   },
   menu: {
     heading: 'Menu',
@@ -78,6 +118,9 @@ const en = {
     placedText: 'We contact you to confirm it. Want a faster answer? Tell us on WhatsApp too.',
     tell: 'Tell us on WhatsApp',
     see: 'See my orders',
+    noAnswer: 'No answer came. Check your connection and press the button again: it will not order twice.',
+    noAnswerChange: 'Want to change the order? Look at your orders first.',
+    deliveryCost: 'Delivery is not in the prices here. The shop tells you the cost.',
     name: 'Writing on the cake',
     color: 'Main color',
     colors: {
@@ -107,6 +150,7 @@ const en = {
     nothing: 'It is empty. Everything you choose on the menu comes here.',
     emptied: 'It is empty again. Thank you! The shop answers on WhatsApp.',
     add: 'Add to basket',
+    nav: 'Basket',
     addMore: 'Add to basket and choose more',
     save: 'Save the changes',
     dayLater: 'You choose the day in the basket, once for everything.',
@@ -133,6 +177,12 @@ const en = {
   about: {
     intro: 'Come by the shop, call us, or send a message.',
     visit: 'Visit or call',
+    promise: 'The right name, on the right day',
+    promiseText:
+      'A birthday cake has one day to arrive and one name to get right. You see both before your order leaves: the name on the drawn cake, and the day in your message.',
+    who: 'Who we are',
+    whoText:
+      'Oriental Pâtisserie is a pastry shop in Tyre. We have made cakes, croissants and petit four since 1992, and we take custom orders.',
     address: 'Address',
     hours: 'Opening hours',
     phone: 'Phone',
@@ -150,6 +200,55 @@ const en = {
     sent: 'Sent',
     thanks: 'We got your message and will answer by email.',
   },
+  legal: {
+    draft: 'Draft: needs legal review before the shop uses it.',
+    refunds: 'Cancelling and refunds',
+    refundRules: 'Rules for refunds',
+    cancel: 'To change or cancel an order, write to the shop on WhatsApp.',
+    cancelHere:
+      'You can cancel an order under Your account while it waits for the shop. After that, write to us on WhatsApp.',
+    ask: 'Ask us about it',
+    // only: this part is left out of a version of the website that does not have it
+    privacy: [
+      {
+        heading: 'On your own device',
+        text: 'Your browser keeps your basket, your language and the design you chose. This stays with you, and you can clear it in the browser’s settings. We have no advertising and no tracking.',
+      },
+      {
+        heading: 'On WhatsApp',
+        text: 'You send your order yourself, as a WhatsApp message. The shop then sees your number, your name on WhatsApp and what you wrote. WhatsApp has its own privacy rules.',
+      },
+      {
+        heading: 'Your account and orders',
+        text: 'With an account we store your email, and your password in a form nobody can read. With an order we store your name, phone number, what you wrote and, for a delivery, your address. The shop’s staff see it to make your order. Two cookies are needed for signing in: one keeps you signed in for a day, the other knows this device for 90 days. Under Your account you can download everything or delete your account. Then your name, phone number, address and notes are erased from your orders.',
+        only: 'accounts',
+      },
+      {
+        heading: 'Messages from the contact page',
+        text: 'We store your name, your email and your message, so we can answer. They are deleted after a year.',
+        only: 'server',
+      },
+      {
+        heading: 'Hosting',
+        text: 'The company that hosts this website sees the internet address of every visitor, as with any website.',
+      },
+    ] as Part[],
+    terms: [
+      {
+        heading: 'Ordering',
+        text: 'Sending an order asks the shop to make it. It counts once the shop answers and confirms it.',
+      },
+      {
+        heading: 'Prices',
+        text: 'Prices are in US dollars, without delivery. For a cake made to order, the shop tells you the price before it is made.',
+      },
+      { heading: 'Paying', text: 'You pay the shop. Nothing is paid on this website.' },
+      {
+        heading: 'Allergies',
+        text: 'The menu does not list every ingredient. Tell the shop about allergies before you order.',
+      },
+    ] as Part[],
+  },
   account: {
     nav: 'Account',
     signIn: 'Sign in',
@@ -166,7 +265,8 @@ const en = {
     passwordHint: '8 characters or more.',
     code: 'Code from your authenticator app',
     codeHint: '6 digits, or one of your backup codes.',
-    registered: 'Almost done. If you get an email from us, open its link first. Then sign in here.',
+    registered:
+      'Almost done. If you get an email from us, open its link. Then come back to this page and sign in: your basket stays here.',
     linkSent: 'If this address has an account, we sent it a link.',
     ended: 'Your session ended. Sign in again.',
     signOut: 'Sign out',
@@ -182,7 +282,11 @@ const en = {
     cancel: 'Cancel this order',
     cancelAsk: (id: number) => `Cancel order #${id}?`,
     ask: 'Ask about it on WhatsApp',
-    settings: 'Password and data',
+    settings: 'Settings',
+    change: 'Change',
+    newEmail: 'New email',
+    changeEmail: 'Change email',
+    emailSent: 'Open the link we sent to the new address.',
     changePassword: 'Change password',
     passwordChanged: 'Password changed.',
     download: 'Download my data',
@@ -190,14 +294,17 @@ const en = {
     removeHint: 'Your name, phone and address are erased. This cannot be undone.',
     removeAsk: 'Delete your account for good?',
     links: {
-      verify: { heading: 'Confirm your email', button: 'Confirm', done: 'Your email is confirmed.' },
+      verify: {
+        heading: 'Confirm your email',
+        button: 'Confirm',
+        done: 'Your email is confirmed. If you were ordering, go back to the page where you started: your basket is there.',
+      },
       reset: { heading: 'Choose a new password', button: 'Save password', done: 'Your password is changed.' },
       email: { heading: 'Confirm your new email', button: 'Confirm', done: 'Your email is changed.' },
     },
-    // The server answers in English. What is not in this list is shown as it is
-    errors: {
-      'ThrottlerException: Too Many Requests': 'Too many tries. Wait a minute, then try again.',
-    } as Record<string, string>,
+    // The server answers in English. This is for what is not in the list below; empty shows it as it is
+    otherError: '',
+    errors: { Unauthorized: 'Your session ended. Sign in again.' } as Record<string, string>,
   },
   missing: {
     heading: 'This page does not exist',
@@ -227,12 +334,21 @@ const en = {
 };
 
 const ar: typeof en = {
-  nav: { label: 'القائمة الرئيسية', home: 'الرئيسية', menu: 'المنيو', order: 'اطلب كيك', about: 'تواصل' },
+  nav: {
+    label: 'القائمة الرئيسية',
+    home: 'الرئيسية',
+    menu: 'المنيو',
+    order: 'اطلب كيك',
+    about: 'تواصل',
+    bottom: 'في الأسفل',
+    privacy: 'الخصوصية',
+    terms: 'الشروط والاسترداد',
+  },
   tagline: 'محل حلويات في صور منذ 1992',
   otherLanguage: 'English',
   design: { label: 'التصميم', chocolate: 'شوكولا', box: 'علبة هدية' },
   skip: 'انتقل إلى المحتوى',
-  draft: 'نسخة تجريبية. ما هو بالأصفر غير مؤكد بعد.',
+  draft: 'نسخة تجريبية',
   toConfirm: (what) => `للتأكيد: ${what}`,
   titles: {
     home: 'كيك حسب الطلب وكرواسون وبيتي فور في صور',
@@ -241,6 +357,8 @@ const ar: typeof en = {
     basket: 'سلتك',
     about: 'تواصل',
     account: 'حسابك',
+    privacy: 'الخصوصية',
+    terms: 'الشروط والاسترداد',
     missing: 'الصفحة غير موجودة',
   },
   home: {
@@ -252,6 +370,8 @@ const ar: typeof en = {
       PETIT_FOUR: 'حلويات صغيرة تقدمها لضيوفك.',
     },
     cakePhoto: 'كيك شوكولا مع لوز ولفائف شوكولا وحبة فراولة',
+    cakeCaption: 'كيك الشوكولا باللوز من عندنا',
+    cortinaCaption: 'كورتينا من عندنا، مع فراولة ومكسّرات مجروشة',
     kitchenPhoto: 'شيف حلويات يحشو تارت شوكولا بجانب رول شوكولا',
     kitchenHeading: 'لحظات حلوة منذ 1992',
     kitchenText: 'نحضّرها باليد في مطبخنا في صور.',
@@ -261,10 +381,28 @@ const ar: typeof en = {
     moreLabel: 'أيضاً من مطبخنا',
     stepsHeading: 'كيف تطلب؟',
     noAccount: 'لا تحتاج إلى حساب، ولا تدفع شيئاً على هذا الموقع.',
+    doubtsHeading: 'قبل أن تطلب',
+    doubts: [
+      ['هل تحضّرون الكيك الذي في بالي؟', 'نعم، نقبل الطلبات الخاصة. صِفه لنا في الطلب، وأرسل صوره عبر واتساب.'],
+      ['كم سيكلّف؟', 'أسعار كيكاتنا موجودة في المنيو. أما الكيك الذي تصفه لنا فنجيبك بسعره قبل أن نبدأ بتحضيره.'],
+      ['هل أدفع الآن؟', 'لا. تدفع للمحل وليس على هذا الموقع. يصبح طلبك مؤكداً عندما نجيبك.'],
+    ],
     howHeading: 'شاهد اسمك على الكيك',
     tryLabel: 'ماذا نكتب عليه؟',
     onCake: 'عيد ميلاد سعيد',
     steps: ['تختار الكيك واليوم', 'ترسل لنا الطلب عبر واتساب', 'نجيبك بالسعر'],
+  },
+  form: {
+    missing: 'هذا الحقل ناقص.',
+    wrong: 'راجع ما كتبته هنا.',
+    email: 'اكتب بريداً إلكترونياً مثل name@example.com.',
+    short: (letters) => `اكتب ${letters} أحرف أو أكثر.`,
+    people: 'اكتب عدداً من 1 إلى 1000.',
+    phone: 'اكتب رقماً مثل \u206870 123 456\u2069.',
+    day: 'اختر يوماً لاحقاً.',
+    show: 'إظهار',
+    hide: 'إخفاء',
+    showPassword: 'إظهار كلمة المرور',
   },
   menu: {
     heading: 'المنيو',
@@ -302,6 +440,9 @@ const ar: typeof en = {
     placedText: 'سنتواصل معك لتأكيده. تريد رداً أسرع؟ أخبرنا عبر واتساب أيضاً.',
     tell: 'أخبرنا عبر واتساب',
     see: 'شاهد طلباتي',
+    noAnswer: 'لم يصلنا رد. تحقق من الإنترنت واضغط الزر مرة أخرى: لن يُسجَّل الطلب مرتين.',
+    noAnswerChange: 'تريد تعديل الطلب؟ راجع طلباتك أولاً.',
+    deliveryCost: 'التوصيل غير محسوب في الأسعار هنا. يخبرك المحل بالكلفة.',
     name: 'الكتابة على الكيك',
     color: 'اللون الأساسي',
     colors: { raspberry: 'توتي', butter: 'أصفر زبدة', pistachio: 'فستقي', sky: 'أزرق سماوي', cocoa: 'كاكاو' },
@@ -325,6 +466,7 @@ const ar: typeof en = {
     nothing: 'السلة فارغة. كل ما تختاره من المنيو يظهر هنا.',
     emptied: 'السلة فارغة الآن. شكراً! سيجيبك المحل عبر واتساب.',
     add: 'أضف إلى السلة',
+    nav: 'السلة',
     addMore: 'أضف إلى السلة واختر المزيد',
     save: 'احفظ التعديلات',
     dayLater: 'تختار اليوم في السلة، مرة واحدة لكل الطلب.',
@@ -351,6 +493,11 @@ const ar: typeof en = {
   about: {
     intro: 'زر المحل، أو اتصل بنا، أو أرسل رسالة.',
     visit: 'زورونا أو اتصلوا بنا',
+    promise: 'الاسم الصحيح في اليوم الصحيح',
+    promiseText:
+      'لكيك عيد الميلاد يوم واحد واسم واحد، ولا مجال للخطأ فيهما. ترى الاثنين قبل أن يصلنا طلبك: الاسم على رسم الكيك، واليوم في رسالتك.',
+    who: 'من نحن',
+    whoText: 'أورينتال باتيسري محل حلويات في صور. نحضّر الكيك والكرواسون والبيتي فور منذ 1992، ونقبل الطلبات الخاصة.',
     address: 'العنوان',
     hours: 'أوقات العمل',
     phone: 'الهاتف',
@@ -368,6 +515,47 @@ const ar: typeof en = {
     sent: 'أُرسلت',
     thanks: 'وصلتنا رسالتك وسنجيبك عبر البريد الإلكتروني.',
   },
+  legal: {
+    draft: 'مسودة: تحتاج إلى مراجعة قانونية قبل أن يعتمدها المحل.',
+    refunds: 'الإلغاء واسترداد المال',
+    refundRules: 'شروط استرداد المال',
+    cancel: 'لتعديل طلب أو إلغائه، راسل المحل عبر واتساب.',
+    cancelHere: 'يمكنك إلغاء الطلب من صفحة حسابك ما دام بانتظار المحل. بعد ذلك راسلنا عبر واتساب.',
+    ask: 'اسألنا عن ذلك',
+    privacy: [
+      {
+        heading: 'على جهازك',
+        text: 'يحفظ متصفحك سلتك ولغتك والتصميم الذي اخترته. تبقى هذه المعلومات عندك، ويمكنك حذفها من إعدادات المتصفح. لا إعلانات لدينا ولا تتبّع.',
+      },
+      {
+        heading: 'على واتساب',
+        text: 'ترسل طلبك بنفسك كرسالة واتساب. عندها يرى المحل رقمك واسمك على واتساب وما كتبته. لواتساب سياسة خصوصية خاصة به.',
+      },
+      {
+        heading: 'حسابك وطلباتك',
+        text: 'مع الحساب نحفظ بريدك الإلكتروني، وكلمة مرورك بشكل لا يستطيع أحد قراءته. ومع الطلب نحفظ اسمك ورقم هاتفك وما كتبته، وعنوانك إذا طلبت التوصيل. يراها موظفو المحل لتحضير طلبك. نحتاج إلى ملفَّي كوكيز لتسجيل الدخول: الأول يبقيك مسجّلاً ليوم واحد، والثاني يتعرّف على هذا الجهاز لمدة 90 يوماً. من صفحة حسابك يمكنك تنزيل بياناتك أو حذف حسابك، وعندها يُمحى اسمك ورقمك وعنوانك وملاحظاتك من طلباتك.',
+        only: 'accounts',
+      },
+      {
+        heading: 'رسائل صفحة التواصل',
+        text: 'نحفظ اسمك وبريدك ورسالتك كي نجيبك، ونحذفها بعد سنة.',
+        only: 'server',
+      },
+      {
+        heading: 'استضافة الموقع',
+        text: 'ترى الشركة التي تستضيف هذا الموقع عنوان الإنترنت لكل زائر، كما في أي موقع.',
+      },
+    ],
+    terms: [
+      { heading: 'الطلب', text: 'إرسال الطلب يعني أنك تطلب من المحل تحضيره. يصبح مؤكداً عندما يجيبك المحل ويؤكده.' },
+      {
+        heading: 'الأسعار',
+        text: 'الأسعار بالدولار الأميركي ومن دون التوصيل. أما الكيك حسب الطلب فيخبرك المحل بسعره قبل تحضيره.',
+      },
+      { heading: 'الدفع', text: 'تدفع للمحل. لا يتم أي دفع على هذا الموقع.' },
+      { heading: 'الحساسية', text: 'لا يذكر المنيو كل المكوّنات. أخبر المحل عن أي حساسية قبل أن تطلب.' },
+    ],
+  },
   account: {
     nav: 'حسابي',
     signIn: 'دخول',
@@ -384,7 +572,7 @@ const ar: typeof en = {
     passwordHint: '8 أحرف أو أكثر.',
     code: 'الرمز من تطبيق المصادقة',
     codeHint: '6 أرقام، أو أحد الرموز الاحتياطية.',
-    registered: 'بقيت خطوة. إذا وصلك بريد منا فافتح الرابط أولاً، ثم سجّل الدخول هنا.',
+    registered: 'بقيت خطوة. إذا وصلك بريد منا فافتح الرابط، ثم عُد إلى هذه الصفحة وسجّل الدخول. سلتك تبقى هنا.',
     linkSent: 'إذا كان لهذا العنوان حساب، فقد أرسلنا إليه رابطاً.',
     ended: 'انتهت جلستك. سجّل الدخول من جديد.',
     signOut: 'تسجيل الخروج',
@@ -400,7 +588,11 @@ const ar: typeof en = {
     cancel: 'إلغاء هذا الطلب',
     cancelAsk: (id) => `هل تريد إلغاء الطلب رقم ${id}؟`,
     ask: 'اسأل عنه عبر واتساب',
-    settings: 'كلمة المرور والبيانات',
+    settings: 'الإعدادات',
+    change: 'تعديل',
+    newEmail: 'البريد الجديد',
+    changeEmail: 'تغيير البريد',
+    emailSent: 'افتح الرابط الذي أرسلناه إلى العنوان الجديد.',
     changePassword: 'تغيير كلمة المرور',
     passwordChanged: 'تم تغيير كلمة المرور.',
     download: 'تنزيل بياناتي',
@@ -408,12 +600,21 @@ const ar: typeof en = {
     removeHint: 'يُمحى اسمك ورقم هاتفك وعنوانك. لا يمكن التراجع عن ذلك.',
     removeAsk: 'هل تريد حذف حسابك نهائياً؟',
     links: {
-      verify: { heading: 'أكّد بريدك الإلكتروني', button: 'تأكيد', done: 'تم تأكيد بريدك.' },
+      verify: {
+        heading: 'أكّد بريدك الإلكتروني',
+        button: 'تأكيد',
+        done: 'تم تأكيد بريدك. إذا كنت تطلب، فعُد إلى الصفحة التي بدأت منها: سلتك هناك.',
+      },
       reset: { heading: 'اختر كلمة مرور جديدة', button: 'حفظ كلمة المرور', done: 'تم تغيير كلمة المرور.' },
       email: { heading: 'أكّد بريدك الجديد', button: 'تأكيد', done: 'تم تغيير بريدك.' },
     },
+    otherError: 'لم ينجح ذلك. حاول مرة أخرى، أو تواصل معنا عبر واتساب.',
     errors: {
-      'ThrottlerException: Too Many Requests': 'محاولات كثيرة. انتظر دقيقة ثم حاول من جديد.',
+      Unauthorized: 'انتهت جلستك. سجّل الدخول من جديد.',
+      'This email cannot be used': 'لا يمكن استخدام هذا البريد.',
+      'The password is too long': 'كلمة المرور طويلة جداً.',
+      'Enter a 6-digit code or a backup code': 'أدخل رمزاً من 6 أرقام أو رمزاً احتياطياً.',
+      'Too many tries. Wait a minute, then try again.': 'محاولات كثيرة. انتظر دقيقة ثم حاول من جديد.',
       'Incorrect email or password': 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
       'Confirm your email first. We sent you a new link.': 'أكّد بريدك أولاً. أرسلنا إليك رابطاً جديداً.',
       'Enter a new 6-digit code from your authenticator app': 'أدخل رمزاً جديداً من 6 أرقام من تطبيق المصادقة.',

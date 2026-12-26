@@ -1,12 +1,10 @@
-import { ReactNode } from 'react';
 import { Arrow, CakeTop } from '../art';
 import { brand } from '../brand';
 import { picture } from '../item';
 import { Logo } from '../Logo';
-import { money } from '../money';
-import cake from '../photos/chocolate-cake.webp';
-import croissants from '../photos/croissants.webp';
-import kitchen from '../photos/kitchen.webp';
+import { Doubts } from '../Doubts';
+import { Photo } from '../Photo';
+import { Plaque, Price } from '../Price';
 import { Link } from '../router';
 import { WordsForm } from '../WordsForm';
 import type { HomeProps } from './Home';
@@ -16,17 +14,16 @@ export function HomeChocolate({ t, cakes, words, setWords }: HomeProps) {
   return (
     <>
       {/* The upper half of the photo is empty cloth: the headline stands there, and the cake below it */}
-      <section className="relative isolate flex min-h-[42rem] flex-col md:min-h-[55rem] gap-6 overflow-hidden px-(--side) pt-4 pb-6 lg:min-h-[44rem] lg:justify-center">
+      <section className="relative isolate flex min-h-[clamp(32rem,100svh-17rem,42rem)] flex-col gap-6 overflow-hidden px-(--side) pt-4 pb-6 md:min-h-[clamp(44rem,100svh-17rem,55rem)] lg:min-h-[clamp(34rem,100svh-14rem,44rem)] lg:justify-center">
         <div className="absolute inset-0 top-28 -z-1 lg:start-[38%] lg:top-0">
-          <img
-            src={cake}
+          <Photo
+            name="cake"
+            first
             alt={t.home.cakePhoto}
-            width="1200"
-            height="1496"
-            fetchPriority="high"
+            sizes="(min-width: 64rem) 62vw, 100vw"
             className="size-full object-cover object-[45%_100%] lg:object-[50%_78%]"
           />
-          <div className="absolute inset-0 bg-[linear-gradient(#22100a_0%,rgb(34_16_10/0.55)_22%,transparent_45%,transparent_78%,#22100a_100%)]" />
+          <div className="absolute inset-0 bg-[linear-gradient(var(--brown-900)_0%,rgb(34_16_10/0.55)_22%,transparent_45%,transparent_78%,var(--brown-900)_100%)]" />
           <div className="absolute inset-0 bg-linear-to-r from-page to-transparent to-45% max-lg:hidden rtl:bg-linear-to-l" />
         </div>
         <div className="grid max-w-xl gap-4">
@@ -41,6 +38,7 @@ export function HomeChocolate({ t, cakes, words, setWords }: HomeProps) {
             {t.home.menu}
           </Link>
         </div>
+        <p className="mt-auto! text-sm text-text lg:absolute lg:end-(--side) lg:bottom-6">{t.home.cakeCaption}</p>
       </section>
 
       {/* The counter: every cake stands on one gold edge, with its price in front */}
@@ -58,10 +56,8 @@ export function HomeChocolate({ t, cakes, words, setWords }: HomeProps) {
                 className="go group flex h-full flex-col text-text no-underline"
               >
                 <span className="relative block border-0 border-b-6 border-solid border-brand px-2 lg:px-3">
-                  <Photo src={picture(item)} />
-                  <Plaque className="absolute inset-x-0 -bottom-5 mx-auto h-11 w-26 transition-transform duration-200 group-hover:-translate-y-1 group-hover:-rotate-3">
-                    <bdi>{money(item.priceCents)}</bdi>
-                  </Plaque>
+                  <ItemPhoto src={picture(item)} />
+                  <Price cents={item.priceCents} />
                 </span>
                 <span className="mt-8 block px-2 text-center font-display text-lg leading-snug font-semibold group-hover:underline lg:text-xl">
                   <bdi>{item.name}</bdi>
@@ -94,12 +90,10 @@ export function HomeChocolate({ t, cakes, words, setWords }: HomeProps) {
           to="/menu?group=CROISSANT"
           className="go relative flex min-h-96 items-end overflow-hidden px-(--side) pb-8 text-white no-underline lg:min-h-[32rem]"
         >
-          <img
-            src={croissants}
+          <Photo
+            name="croissants"
             alt=""
-            width="900"
-            height="900"
-            loading="lazy"
+            sizes="(min-width: 64rem) 66vw, 100vw"
             className="absolute inset-0 size-full object-cover"
           />
           <span className="absolute inset-0 bg-linear-to-t from-page to-transparent to-65%" />
@@ -128,19 +122,16 @@ export function HomeChocolate({ t, cakes, words, setWords }: HomeProps) {
             </li>
           ))}
         </ol>
-        <p className="mt-8! text-lg text-quiet">{t.home.noAccount}</p>
       </section>
 
       <section
         aria-labelledby="kitchen"
         className="relative overflow-hidden bg-[#0a0906] text-white lg:flex lg:min-h-[40rem] lg:items-center"
       >
-        <img
-          src={kitchen}
+        <Photo
+          name="kitchen"
           alt={t.home.kitchenPhoto}
-          width="1300"
-          height="1300"
-          loading="lazy"
+          sizes="(min-width: 64rem) 58vw, 100vw"
           className="block h-auto w-full lg:absolute lg:inset-y-0 lg:end-0 lg:h-full lg:w-[58%] lg:object-cover lg:object-[60%_20%]"
         />
         <div className="absolute inset-y-0 start-[42%] w-1/4 bg-linear-to-r from-[#0a0906] to-transparent max-lg:hidden rtl:bg-linear-to-l" />
@@ -151,11 +142,13 @@ export function HomeChocolate({ t, cakes, words, setWords }: HomeProps) {
           <p className="text-lg lg:text-xl">{t.home.kitchenText}</p>
         </div>
       </section>
+
+      <Doubts />
     </>
   );
 }
 
-function Photo({ src }: { src: string | null }) {
+function ItemPhoto({ src }: { src: string | null }) {
   return src ? (
     <img
       src={src}
@@ -172,19 +165,10 @@ function Photo({ src }: { src: string | null }) {
   );
 }
 
-// Like the oval of chocolate on the shop's cakes
-function Plaque({ className, children }: { className: string; children: ReactNode }) {
-  return (
-    <span className={`plaque grid place-items-center font-display font-bold ${className}`}>
-      <span>{children}</span>
-    </span>
-  );
-}
-
 function Kind({ name, text }: { name: string; text: string }) {
   return (
     <span className="relative grid gap-1">
-      <span className="flex items-center gap-3 font-display text-3xl font-bold lg:text-4xl">
+      <span className="flex items-center gap-3 font-display text-3xl font-semibold lg:text-4xl">
         {name}
         <Arrow />
       </span>

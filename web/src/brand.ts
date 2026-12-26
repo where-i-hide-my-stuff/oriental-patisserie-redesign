@@ -19,6 +19,10 @@ export const brand = {
   address: null as Both | null,
   hours: null as Both | null,
   delivery: null as Both | null,
+  // When people get their money back
+  refunds: null as Both | null,
+  // true once someone who knows the law has read the texts under "legal" in texts.ts
+  legalReviewed: false,
   // true once the shop has checked every name, price and ingredient at /staff
   menuConfirmed: false,
   // How many days before the shop needs an order
@@ -27,4 +31,7 @@ export const brand = {
 
 export const isDraft =
   !brand.menuConfirmed ||
-  [brand.whatsapp, brand.phone, brand.address, brand.hours, brand.delivery, brand.daysAhead].includes(null);
+  !brand.legalReviewed ||
+  [brand.whatsapp, brand.phone, brand.address, brand.hours, brand.delivery, brand.refunds, brand.daysAhead].includes(
+    null,
+  );

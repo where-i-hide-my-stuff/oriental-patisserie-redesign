@@ -1,14 +1,18 @@
-import { FormEvent, ReactNode, useRef, useState } from 'react';
-import { api } from './api';
+import { FormEvent, ReactNode, useEffect, useRef, useState } from 'react';
+import { api, noAnswer } from './api';
 import { Line, serverOrder, whatsappOrder } from './basket';
 import { brand } from './brand';
+import { latinDigits } from './digits';
+import { Field } from './Field';
 import { Item } from './item';
 import { useLanguage } from './language';
+import { OrderRow } from './order';
 import { requestId } from './requestId';
 import { Link } from './router';
 import { hasAccounts, useAccount } from './useAccount';
 import { useBasket } from './useBasket';
 import { useBusy } from './useBusy';
+import { Fact } from './Visit';
 import { dayFromNow, whatsappLink } from './whatsapp';
 
 type Props = {
@@ -26,7 +30,7 @@ type Props = {
 
 // The end of every order, for one cake and for a full basket: the day, how to get it, and sending it
 export function Checkout({ lines, items, note, children, other, onOther, onWhatsapp, onPlaced }: Props) {
-  const { language, t } = useLanguage();
+  const { language, t, explain } = useLanguage();
   const { user } = useAccount();
   const { delivery, setDelivery } = useBasket();
   const [customer, setCustomer] = useState({ customerName: '', phone: '', address: '' });
@@ -37,10 +41,33 @@ export function Checkout({ lines, items, note, children, other, onOther, onWhats
   // Only people with an account can order on the website, and only what is on the menu
   const here = user && items ? serverOrder(lines, items, note, language) : null;
 
+  // The name, phone and address of their last order, where nothing is typed yet.
+  // Never for staff: they would get the last order of anyone
+  const returning = user?.role === 'CUSTOMER';
+  useEffect(() => {
+    if (!returning) return;
+    let current = true;
+    api<{ items: OrderRow[] }>('orders?page=1&limit=1')
+      .then(({ items: [last] }) => {
+        if (!current || !last) return;
+        setCustomer((typed) => ({
+          customerName: typed.customerName || last.customerName || '',
+          phone: typed.phone || last.phone || '',
+          address: typed.address || last.address || '',
+        }));
+      })
+      // Then they type it
+      .catch(() => {});
+    return () => {
+      current = false;
+    };
+  }, [returning]);
+
   const about = (key: keyof typeof customer) => ({
     id: key,
     value: customer[key],
-    onChange: (e: { target: { value: string } }) => setCustomer({ ...customer, [key]: e.target.value }),
+    onChange: (e: { target: { value: string } }) =>
+      setCustomer({ ...customer, [key]: key === 'phone' ? latinDigits(e.target.value) : e.target.value }),
   });
 
   function send(e: FormEvent) {
@@ -69,8 +96,7 @@ export function Checkout({ lines, items, note, children, other, onOther, onWhats
         onPlaced(saved.id);
         scrollTo(0, 0);
       } catch (failure) {
-        const { message } = failure as Error;
-        setError(t.account.errors[message] ?? message);
+        setError((failure as Error).message);
       }
     });
   }
@@ -87,19 +113,17 @@ export function Checkout({ lines, items, note, children, other, onOther, onWhats
       )}
       {children}
 
-      <div className="field">
-        <label htmlFor="date">{t.order.date}</label>
-        <input
-          id="date"
-          type="date"
-          value={delivery.date ?? ''}
-          onChange={(e) => setDelivery({ date: e.target.value })}
-          min={dayFromNow(brand.daysAhead ?? 0)}
-          required
-          aria-describedby={brand.daysAhead ? 'date-hint' : undefined}
-        />
-        {brand.daysAhead && <small id="date-hint">{t.order.daysAhead(brand.daysAhead)}</small>}
-      </div>
+      <Field
+        id="date"
+        label={t.order.date}
+        hint={brand.daysAhead ? t.order.daysAhead(brand.daysAhead) : undefined}
+        wrong={t.form.day}
+        type="date"
+        value={delivery.date ?? ''}
+        onChange={(e) => setDelivery({ date: e.target.value })}
+        min={dayFromNow(brand.daysAhead ?? 0)}
+        required
+      />
 
       <fieldset className="choices">
         <legend>{t.order.receive}</legend>
@@ -114,39 +138,51 @@ export function Checkout({ lines, items, note, children, other, onOther, onWhats
             <span>{t.order[receive]}</span>
           </label>
         ))}
+        {delivery.receive === 'delivery' && (
+          <p className="hint">
+            <Fact value={brand.delivery?.[language]} what={t.about.delivery} /> {t.order.deliveryCost}
+          </p>
+        )}
       </fieldset>
 
       {here && (
         <>
-          <div className="pair">
-            <div className="field">
-              <label htmlFor="customerName">{t.order.customer}</label>
-              <input {...about('customerName')} maxLength={100} autoComplete="name" required />
-            </div>
-            <div className="field">
-              <label htmlFor="phone">{t.order.phone}</label>
-              <input
-                {...about('phone')}
-                type="tel"
-                maxLength={20}
-                autoComplete="tel"
-                dir="ltr"
-                aria-describedby="phone-hint"
-                required
-              />
-              <small id="phone-hint">{t.order.phoneHint}</small>
-            </div>
-          </div>
           {delivery.receive === 'delivery' && (
-            <div className="field">
-              <label htmlFor="address">{t.order.address}</label>
-              <input {...about('address')} maxLength={300} autoComplete="street-address" required />
-            </div>
+            <Field
+              label={t.order.address}
+              {...about('address')}
+              maxLength={300}
+              autoComplete="street-address"
+              required
+            />
           )}
+          <Field label={t.order.customer} {...about('customerName')} maxLength={100} autoComplete="name" required />
+          <Field
+            label={t.order.phone}
+            hint={t.order.phoneHint}
+            wrong={t.form.phone}
+            {...about('phone')}
+            type="tel"
+            // The same as on the server
+            pattern="\+?[0-9][0-9 \(\)\-]{5,19}"
+            maxLength={20}
+            autoComplete="tel"
+            dir="ltr"
+            required
+          />
         </>
       )}
 
-      {error && <p role="alert">{error}</p>}
+      {error === noAnswer ? (
+        <div role="alert">
+          <p>{t.order.noAnswer}</p>
+          <p>
+            {t.order.noAnswerChange} <Link to="/account">{t.order.see}</Link>
+          </p>
+        </div>
+      ) : (
+        error && <p role="alert">{explain(error)}</p>
+      )}
       <div className="send">
         {here ? (
           <>

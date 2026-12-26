@@ -54,7 +54,7 @@ export function Visit() {
 }
 
 // A fact about the shop, or a marked placeholder while it is not confirmed
-function Fact({ value, what }: { value: string | null | undefined; what: string }) {
+export function Fact({ value, what }: { value: string | null | undefined; what: string }) {
   const { t } = useLanguage();
   return value ? <>{value}</> : <mark className="todo">{t.toConfirm(what)}</mark>;
 }

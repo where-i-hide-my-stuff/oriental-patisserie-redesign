@@ -16,7 +16,7 @@ export function findEmailLink() {
 }
 
 export function EmailLink({ type, token }: { type: EmailLinkType; token: string }) {
-  const { t } = useLanguage();
+  const { t, explain } = useLanguage();
   const [error, setError] = useState('');
   const [done, setDone] = useState(false);
   const [busy, once] = useBusy();
@@ -34,8 +34,7 @@ export function EmailLink({ type, token }: { type: EmailLinkType; token: string 
         history.replaceState(null, '', '/');
         setDone(true);
       } catch (failure) {
-        const { message } = failure as Error;
-        setError(t.account.errors[message] ?? message);
+        setError(explain((failure as Error).message));
       }
     });
   }

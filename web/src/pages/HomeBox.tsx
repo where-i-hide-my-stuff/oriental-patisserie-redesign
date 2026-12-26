@@ -2,10 +2,9 @@ import { Arrow, Bow, CakeBox, PaperPrint } from '../art';
 import { brand } from '../brand';
 import { picture } from '../item';
 import { Logo } from '../Logo';
-import { money } from '../money';
-import cortina from '../photos/cortina.webp';
-import croissants from '../photos/croissants.webp';
-import kitchen from '../photos/kitchen.webp';
+import { Doubts } from '../Doubts';
+import { Photo } from '../Photo';
+import { Price } from '../Price';
 import { Link } from '../router';
 import { WordsForm } from '../WordsForm';
 import type { HomeProps } from './Home';
@@ -31,17 +30,17 @@ export function HomeBox({ t, cakes, words, setWords }: HomeProps) {
         <div className="relative mt-20 grid place-items-center px-(--side)">
           <div className="ribbon absolute inset-x-0 top-[calc(50%-1.75rem)] h-14" />
           <div className="relative w-full max-w-lg">
-            <img
-              src={cortina}
+            <Photo
+              name="cortina"
+              first
               alt={t.home.cortinaPhoto}
-              width="900"
-              height="900"
-              fetchPriority="high"
+              sizes="(min-width: 36rem) 32rem, 100vw"
               className="block h-auto w-full border-12 border-solid border-gold"
             />
             <Bow className="absolute inset-x-0 -top-14 mx-auto w-44" />
           </div>
         </div>
+        <p className="mx-auto! mt-4! px-(--side) text-center text-quiet">{t.home.cortinaCaption}</p>
       </section>
 
       <section aria-labelledby="cakes" className="relative isolate overflow-hidden bg-tint px-(--side) py-16 lg:py-24">
@@ -76,10 +75,8 @@ export function HomeBox({ t, cakes, words, setWords }: HomeProps) {
                       <Logo />
                     </span>
                   )}
-                  <span className="tag absolute end-0 top-4 grid h-10 w-24 origin-right place-items-center ps-3 font-display text-lg font-bold transition-transform duration-200 group-hover:-rotate-4 lg:top-6">
-                    <bdi>{money(item.priceCents)}</bdi>
-                  </span>
-                  <span className="grid grow place-items-center px-1 pt-3 pb-2 text-center font-display text-lg leading-snug font-bold group-hover:underline lg:text-2xl">
+                  <Price cents={item.priceCents} />
+                  <span className="grid grow place-items-center px-1 pt-3 pb-2 text-center font-display text-lg leading-snug font-semibold group-hover:underline lg:text-2xl">
                     <bdi>{item.name}</bdi>
                   </span>
                 </Link>
@@ -111,12 +108,10 @@ export function HomeBox({ t, cakes, words, setWords }: HomeProps) {
           to="/menu?group=CROISSANT"
           className="go grid content-start justify-items-center gap-1 text-center no-underline"
         >
-          <img
-            src={croissants}
+          <Photo
+            name="croissants"
             alt=""
-            width="900"
-            height="900"
-            loading="lazy"
+            sizes="(min-width: 64rem) 50vw, 100vw"
             className="mb-3 block aspect-[4/3] h-auto w-full object-cover"
           />
           <Kind name={t.menu.groups.CROISSANT} text={t.home.captions.CROISSANT} />
@@ -146,7 +141,7 @@ export function HomeBox({ t, cakes, words, setWords }: HomeProps) {
           <ol className="relative m-0 grid list-none gap-8 p-0 lg:grid-cols-3">
             {t.home.steps.map((step, i) => (
               <li key={step} className="relative grid justify-items-center gap-3 text-lg lg:text-xl">
-                <span className="grid size-16 place-items-center rounded-full border-4 border-solid border-gold bg-page font-display text-3xl font-bold text-brand">
+                <span className="grid size-16 place-items-center rounded-full border-4 border-solid border-gold bg-page font-display text-3xl font-semibold text-brand">
                   {i + 1}
                 </span>
                 <span className="max-w-56">{step}</span>
@@ -154,16 +149,13 @@ export function HomeBox({ t, cakes, words, setWords }: HomeProps) {
             ))}
           </ol>
         </div>
-        <p className="mx-auto! mt-8! text-lg text-quiet">{t.home.noAccount}</p>
       </section>
 
       <section aria-labelledby="kitchen" className="grid bg-tint lg:grid-cols-2">
-        <img
-          src={kitchen}
+        <Photo
+          name="kitchen"
           alt={t.home.kitchenPhoto}
-          width="1300"
-          height="1300"
-          loading="lazy"
+          sizes="(min-width: 64rem) 50vw, 100vw"
           className="block h-auto w-full"
         />
         <div className="grid content-center justify-items-center gap-4 px-(--side) py-16 text-center lg:px-12">
@@ -174,6 +166,8 @@ export function HomeBox({ t, cakes, words, setWords }: HomeProps) {
           <p className="text-lg lg:text-xl">{t.home.kitchenText}</p>
         </div>
       </section>
+
+      <Doubts />
     </>
   );
 }
@@ -181,7 +175,7 @@ export function HomeBox({ t, cakes, words, setWords }: HomeProps) {
 function Kind({ name, text }: { name: string; text: string }) {
   return (
     <>
-      <span className="flex items-center gap-3 font-display text-3xl font-bold text-brand">
+      <span className="flex items-center gap-3 font-display text-3xl font-semibold text-brand">
         {name}
         <Arrow />
       </span>

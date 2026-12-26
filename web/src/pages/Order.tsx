@@ -4,6 +4,8 @@ import { basketText, CakeDetails, Line, maxCakes, needsForm } from '../basket';
 import { Checkout } from '../Checkout';
 import { picture } from '../item';
 import { useLanguage } from '../language';
+import { latinDigits } from '../digits';
+import { Field } from '../Field';
 import { Logo } from '../Logo';
 import { money } from '../money';
 import { PageTop } from '../PageTop';
@@ -32,17 +34,24 @@ export function Order({ query }: { query: URLSearchParams }) {
   // A cake with a price is made as shown. Without one it is made to order: then the drawing, color and flavor matter
   const custom = !asked || !!failed || (!!items && !item?.priceCents);
 
-  const [cake, setCake] = useState<CakeDetails>({
-    color: 'raspberry',
-    ...(old ? old.cake : { name: query.get('name')?.slice(0, 40) || '' }),
+  const draftOf = asked ?? '';
+  const [cake, setCake] = useState<CakeDetails>(() => {
+    const words = query.get('name')?.slice(0, 40);
+    const typed = basket.draft?.of === draftOf ? basket.draft.cake : {};
+    return { color: 'raspberry', ...(old ? old.cake : { ...typed, ...(words && { name: words }) }) };
   });
+  function change(more: CakeDetails) {
+    setCake({ ...cake, ...more });
+    if (!old) basket.setDraft({ of: draftOf, cake: { ...cake, ...more } });
+  }
   const [id] = useState(() => old?.id ?? requestId());
   const [placed, setPlaced] = useState<{ id: number; text: string } | null>(null);
 
   const field = (key: 'name' | 'people' | 'flavor' | 'note') => ({
     id: key,
     value: cake[key] ?? '',
-    onChange: (e: { target: { value: string } }) => setCake({ ...cake, [key]: e.target.value }),
+    onChange: (e: { target: { value: string } }) =>
+      change({ [key]: key === 'people' ? latinDigits(e.target.value) : e.target.value }),
   });
   const optional = (label: string) => `${label} (${t.order.optional})`;
 
@@ -61,6 +70,7 @@ export function Order({ query }: { query: URLSearchParams }) {
     e?.preventDefault();
     if (full) return;
     basket.put(line);
+    basket.setDraft(null);
     go('/basket');
   }
 
@@ -73,21 +83,13 @@ export function Order({ query }: { query: URLSearchParams }) {
           {t.order.cake}: <strong dir="auto">{name}</strong>
         </p>
       )}
-      <div className="field">
-        <label htmlFor="name">{optional(t.order.name)}</label>
-        <input {...field('name')} maxLength={40} autoComplete="off" />
-      </div>
+      <Field label={optional(t.order.name)} {...field('name')} maxLength={40} autoComplete="off" />
       {custom && (
         <fieldset className="choices swatches">
           <legend>{t.order.color}</legend>
           {colors.map((color) => (
             <label key={color}>
-              <input
-                type="radio"
-                name="color"
-                checked={cake.color === color}
-                onChange={() => setCake({ ...cake, color })}
-              />
+              <input type="radio" name="color" checked={cake.color === color} onChange={() => change({ color })} />
               <span>
                 <i className={`dot cake-${color}`} />
                 {t.order.colors[color]}
@@ -96,21 +98,17 @@ export function Order({ query }: { query: URLSearchParams }) {
           ))}
         </fieldset>
       )}
-      <div className="field">
-        <label htmlFor="people">{t.order.people}</label>
-        <input {...field('people')} type="number" inputMode="numeric" min={1} max={1000} step={1} required />
-      </div>
-      {custom && (
-        <div className="field">
-          <label htmlFor="flavor">{optional(t.order.flavor)}</label>
-          <input {...field('flavor')} maxLength={60} />
-        </div>
-      )}
-      <div className="field">
-        <label htmlFor="note">{optional(t.order.note)}</label>
-        <textarea {...field('note')} rows={3} maxLength={400} aria-describedby="note-hint" />
-        <small id="note-hint">{t.order.noteHint}</small>
-      </div>
+      <Field
+        label={t.order.people}
+        wrong={t.form.people}
+        {...field('people')}
+        inputMode="numeric"
+        pattern="[1-9][0-9]{0,2}|1000"
+        autoComplete="off"
+        required
+      />
+      {custom && <Field label={optional(t.order.flavor)} {...field('flavor')} maxLength={60} />}
+      <Field label={optional(t.order.note)} hint={t.order.noteHint} {...field('note')} rows={3} maxLength={400} />
     </>
   );
   // With other things in the basket the day is asked there, once for everything
@@ -148,9 +146,10 @@ export function Order({ query }: { query: URLSearchParams }) {
           <Checkout
             lines={[line]}
             items={items}
-            onPlaced={(placedId) =>
-              setPlaced({ id: placedId, text: basketText([line], basket.delivery, items, language) })
-            }
+            onPlaced={(placedId) => {
+              setPlaced({ id: placedId, text: basketText([line], basket.delivery, items, language) });
+              basket.setDraft(null);
+            }}
             onOther={toBasket}
             other={
               <button className="button soft" value="other">

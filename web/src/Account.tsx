@@ -54,7 +54,7 @@ export function Account({ email, twoFactor, onTwoFactorChange }: Props) {
           }
         >
           <Field label="Your password" name="password" type="password" autoComplete="current-password" required />
-          <button className="button danger">Delete my account</button>
+          <button className="button quiet">Delete my account</button>
         </form>
       </section>
       {error && <p role="alert">{error}</p>}

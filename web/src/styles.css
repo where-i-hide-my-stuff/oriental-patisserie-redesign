@@ -87,6 +87,36 @@
     --display: var(--font);
     --font: 'Readex Pro', system-ui, sans-serif;
 
+    /* Every color comes from here. Browns are the greys of this website */
+    --brown-50: #fbeee2;
+    --brown-100: #f7f0ea;
+    --brown-200: #d9c9be;
+    --brown-300: #d3b5a1;
+    --brown-400: #9b8375;
+    --brown-500: #8d7466;
+    --brown-600: #6a5246;
+    --brown-700: #56423a;
+    --brown-800: #3b1c11;
+    --brown-850: #2e1a12;
+    --brown-900: #22100a;
+    --gold-50: #fbf4e1;
+    --gold-100: #f6e7bd;
+    --gold-200: #f5d683;
+    --gold-300: #f5cf62;
+    --gold-400: #f0bd4f;
+    --gold-500: #c79a30;
+    --gold-600: #a87c10;
+    --gold-700: #936901;
+    --gold-800: #7d5900;
+    --gold-900: #5f4400;
+    --good: light-dark(#2c6a37, #a4d8a5);
+    --edge: light-dark(var(--brown-500), var(--brown-400));
+
+    /* Light comes from above: a button, something lifted, something on top of the page */
+    --shadow-1: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 1px 3px rgb(46 26 18 / 0.35);
+    --shadow-2: 0 0.25rem 1rem rgb(46 26 18 / 0.2);
+    --shadow-3: 0 -0.25rem 1.5rem rgb(46 26 18 / 0.35);
+
     --gold: #936901;
     --on-gold: #fff;
     --page: light-dark(#fff, #1d120d);
@@ -108,11 +138,15 @@
     background: var(--page);
     color: var(--text);
     font-family: var(--font);
-    line-height: 1.6;
+    line-height: 1.5;
   }
   /* What the keyboard reaches does not end up under the basket bar */
   :root:has(.basket-bar a) {
     scroll-padding-block-end: 5rem;
+  }
+  /* Arabic letters need more room above and below */
+  :root[dir='rtl'] {
+    line-height: 1.7;
   }
   body {
     margin: 0;
@@ -130,21 +164,21 @@
   :root[data-design='chocolate'] {
     color-scheme: dark;
     --display: 'Marhey', 'Trebuchet MS', sans-serif;
-    --page: #22100a;
-    --text: #fbeee2;
-    --quiet: #d3b5a1;
-    --gold: #3b1c11;
-    --on-gold: #fbeee2;
-    --brand: #f0bd4f;
-    --on-brand: #22100a;
-    --tint: #3b1c11;
-    --surface: #3b1c11;
+    --page: var(--brown-900);
+    --text: var(--brown-50);
+    --quiet: var(--brown-300);
+    --gold: var(--brown-800);
+    --on-gold: var(--brown-50);
+    --brand: var(--gold-400);
+    --on-brand: var(--brown-900);
+    --tint: var(--brown-800);
+    --surface: var(--brown-800);
     --field: #2d160d;
-    --top: #22100a;
-    --on-top: #f0bd4f;
+    --top: var(--brown-900);
+    --on-top: var(--gold-400);
     --mark: #e8414b;
-    --chip: #3b1c11;
-    --band-focus: #f0bd4f;
+    --chip: var(--brown-800);
+    --band-focus: var(--gold-400);
     --radius: 0.75rem;
     --button-radius: 2rem;
   }
@@ -153,19 +187,19 @@
     color-scheme: light;
     --display: 'Aref Ruqaa', 'Palatino Linotype', serif;
     --page: #fff;
-    --text: #2e1a12;
-    --quiet: #6a5246;
-    --gold: #936901;
+    --text: var(--brown-850);
+    --quiet: var(--brown-600);
+    --gold: var(--gold-700);
     --on-gold: #fff;
-    --brand: #7d5900;
+    --brand: var(--gold-800);
     --on-brand: #fff;
-    --tint: #fbf4e1;
-    --surface: #fbf4e1;
+    --tint: var(--gold-50);
+    --surface: var(--gold-50);
     --field: #fff;
     --top: #fff;
-    --on-top: #7d5900;
-    --mark: #936901;
-    --chip: #fbf4e1;
+    --on-top: var(--gold-800);
+    --mark: var(--gold-700);
+    --chip: var(--gold-50);
     --band-focus: #fff;
     --radius: 0.125rem;
     --button-radius: 0.125rem;

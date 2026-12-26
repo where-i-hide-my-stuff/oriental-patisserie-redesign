@@ -1,5 +1,6 @@
 import { FormEvent, useState } from 'react';
 import { api } from './api';
+import { latinDigits } from './digits';
 import { Field } from './Field';
 import { useLanguage } from './language';
 import { useBusy } from './useBusy';
@@ -8,7 +9,7 @@ const needsCode = 'Enter a new 6-digit code from your authenticator app';
 
 // Signing in, making an account and asking for a new password. For customers and staff
 export function SignIn({ notice = '', onDone }: { notice?: string; onDone: () => Promise<unknown> }) {
-  const { t } = useLanguage();
+  const { t, explain } = useLanguage();
   const [mode, setMode] = useState<'in' | 'new' | 'forgot'>('in');
   const [askCode, setAskCode] = useState(false);
   const [error, setError] = useState('');
@@ -24,7 +25,8 @@ export function SignIn({ notice = '', onDone }: { notice?: string; onDone: () =>
 
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const body = Object.fromEntries(new FormData(e.currentTarget));
+    const body = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+    if (body.code) body.code = latinDigits(body.code).trim();
     once(async () => {
       setError('');
       setInfo('');
@@ -43,7 +45,7 @@ export function SignIn({ notice = '', onDone }: { notice?: string; onDone: () =>
         const { message } = failure as Error;
         // The password was right. The first time this is a question, not a mistake
         if (message === needsCode && !askCode) setAskCode(true);
-        else setError(t.account.errors[message] ?? message);
+        else setError(explain(message));
       }
     });
   }

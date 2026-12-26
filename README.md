@@ -22,6 +22,7 @@ While something is missing, the website shows a yellow "Draft" bar and marks the
 - [ ] The original logo file (`web/src/Logo.tsx` is redrawn from a small picture) and a petit four photo
 - [ ] The shop agrees to every photo, and so does the person in the kitchen photo
 - [ ] The real menu at `/staff`: names, prices and above all ingredients. Then `menuConfirmed: true` in `brand.ts`
+- [ ] The rules for refunds in `brand.ts`, and someone who knows the law reads `/privacy` and `/terms` (texts under `legal` in `texts.ts`). Then `legalReviewed: true`
 - [ ] Permission from parents before showing children or their names
 - [ ] In `web/index.html`, write the full address in `og:image` once the domain is known
 
@@ -51,6 +52,10 @@ the free database after about a month. Two-factor login for admins is off there:
 | Drawing on the order page | `web/src/art.tsx`                                |
 | Basket: rules and message, storage, page | `web/src/basket.ts`, `useBasket.tsx`, `pages/Basket.tsx` |
 | Day, pickup and sending, for every order | `web/src/Checkout.tsx` |
+| Text fields: checks, messages, show password | `web/src/Field.tsx` |
+| Photos of the shop, in two sizes | `web/src/Photo.tsx` |
+| Price on a picture | `web/src/Price.tsx` |
+| Questions on the home page | `web/src/Doubts.tsx` |
 | The WhatsApp message                   | `web/src/whatsapp.ts`                            |
 | Signing in, for everyone | `web/src/SignIn.tsx`, `EmailLink.tsx`, `useAccount.tsx` |
 | Customer's own page | `web/src/pages/MyAccount.tsx` |
@@ -88,7 +93,7 @@ Customers pay the shop, not the website: the page always sends "cash", and the t
 `onlineOrders: false` in `brand.ts` removes accounts and orders from the website. Then only WhatsApp is left.
 Without an email service (`SMTP_URL`) nobody gets order emails, and a forgotten password cannot be reset.
 
-The fonts El Messiri and Readex Pro are free to use on websites (SIL Open Font License, next to the font files).
+The fonts Marhey, Aref Ruqaa and Readex Pro are free to use on websites (SIL Open Font License, next to the font files).
 
 **Stack:** React, TypeScript and Vite · NestJS REST API · PostgreSQL 17 and Prisma ·
 npm workspaces, Docker Compose, Node test runner

@@ -1,5 +1,5 @@
 import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
-import { Delivery, Line, readBasket } from './basket';
+import { CakeDetails, Delivery, Line, readBasket } from './basket';
 import { brand } from './brand';
 import { Item } from './item';
 import { dayFromNow } from './whatsapp';
@@ -16,7 +16,12 @@ function read() {
   return readBasket(text, dayFromNow(brand.daysAhead ?? 0));
 }
 
+// What was typed on the order page, for the cake in its address. Kept until the page is closed
+type Draft = { of: string; cake: CakeDetails };
+
 type Basket = {
+  draft: Draft | null;
+  setDraft: (draft: Draft | null) => void;
   lines: Line[];
   delivery: Delivery;
   // Replaces the line with the same id, or adds it
@@ -39,6 +44,7 @@ export const itemLine = (item: Item) => `item-${item.id}`;
 
 export function BasketProvider({ children }: { children: ReactNode }) {
   const [basket, setBasket] = useState(read);
+  const [draft, setDraft] = useState<Draft | null>(null);
 
   useEffect(() => {
     try {
@@ -68,6 +74,8 @@ export function BasketProvider({ children }: { children: ReactNode }) {
     <Context
       value={{
         ...basket,
+        draft,
+        setDraft,
         put,
         remove,
         setQuantity: (item, quantity) =>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { maxQuantity } from './basket';
+import { latinDigits } from './digits';
 import { Item, localText } from './item';
 import { useLanguage } from './language';
 import { itemLine, useBasket } from './useBasket';
@@ -15,8 +16,9 @@ export function Quantity({ name, value, onChange }: { name: string; value: numbe
     onChange(value + by);
   }
   function type(text: string) {
-    setTyped(text);
-    const number = Number(text);
+    const digits = latinDigits(text);
+    setTyped(digits);
+    const number = Number(digits);
     if (Number.isInteger(number) && number >= 1 && number <= maxQuantity) onChange(number);
   }
 
@@ -26,10 +28,8 @@ export function Quantity({ name, value, onChange }: { name: string; value: numbe
         −
       </button>
       <input
-        type="number"
         inputMode="numeric"
-        min={1}
-        max={maxQuantity}
+        autoComplete="off"
         aria-label={t.basket.howMany(name)}
         value={typed ?? value}
         onChange={(e) => type(e.target.value)}

@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react';
+import { EmptyBox } from '../art';
 import { basketText, itemOf, Line, nameOf } from '../basket';
 import { Checkout } from '../Checkout';
+import { Field } from '../Field';
 import { Item, picture } from '../item';
 import { useLanguage } from '../language';
 import { Logo } from '../Logo';
@@ -27,7 +29,8 @@ export function Basket() {
     return (
       <>
         <PageTop heading={t.basket.heading} text={sent ? t.basket.emptied : t.basket.nothing} />
-        <div className="wrap page box:justify-items-center">
+        <div className="wrap page nothing">
+          <EmptyBox />
           <Link to="/menu" className="button">
             {t.home.menu}
           </Link>
@@ -71,12 +74,12 @@ export function Basket() {
                       items && (
                         <p className="price">
                           <bdi>{price(line) ? money(price(line) * line.quantity) : t.menu.askPrice}</bdi>
-                          {/* Both prices are for one */}
-                          {!!line.priceCents && price(line) > 0 && line.priceCents !== price(line) && (
-                            <small>{t.basket.newPrice(money(line.priceCents), money(price(line)))}</small>
-                          )}
                         </p>
                       )
+                    )}
+                    {/* Both prices are for one */}
+                    {!!line.priceCents && price(line) > 0 && line.priceCents !== price(line) && (
+                      <small>{t.basket.newPrice(money(line.priceCents), money(price(line)))}</small>
                     )}
                     <div className="actions">
                       {line.cake ? (
@@ -105,7 +108,7 @@ export function Basket() {
           </ul>
           {items && total > 0 && (
             <p className="total">
-              {t.basket.total} <bdi>{money(total)}</bdi>
+              <span>{t.basket.total}</span> <bdi>{money(total)}</bdi>
               {unpriced && <small>{t.basket.unpriced}</small>}
             </p>
           )}
@@ -126,12 +129,13 @@ export function Basket() {
                 empty();
               }}
             >
-              <div className="field">
-                <label htmlFor="note">
-                  {t.order.note} ({t.order.optional})
-                </label>
-                <textarea id="note" value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={400} />
-              </div>
+              <Field
+                label={`${t.order.note} (${t.order.optional})`}
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                rows={3}
+                maxLength={400}
+              />
             </Checkout>
             {/* WhatsApp does not tell us whether the message was sent */}
             <div role="status">
