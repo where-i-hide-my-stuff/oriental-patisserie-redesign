@@ -1,47 +1,76 @@
 import { FormEvent, useState } from 'react';
 import { api } from './api';
+import { hasAccounts } from './useAccount';
+import { Field } from './Field';
+import { useLanguage } from './language';
+import { PageTop } from './PageTop';
+import { useBusy } from './useBusy';
 
-type Type = 'verify' | 'reset' | 'email';
-type Props = { type: Type; token: string; onDone: (message: string) => void };
+const paths = { verify: 'auth/verify', reset: 'auth/reset', email: 'auth/email/confirm' };
+export type EmailLinkType = keyof typeof paths;
 
-const pages = {
-  verify: { path: 'auth/verify', title: 'Confirm your email', button: 'Confirm', done: 'Email confirmed.' },
-  reset: { path: 'auth/reset', title: 'Choose a new password', button: 'Save password', done: 'Password changed.' },
-  email: { path: 'auth/email/confirm', title: 'Confirm your new email', button: 'Confirm', done: 'Email changed.' },
-};
+// Links in emails open the home page with #verify=..., #reset=... or #email=...
+export function findEmailLink() {
+  const found = location.hash.match(/^#(verify|reset|email)=([\w-]+)$/);
+  return found && { type: found[1] as EmailLinkType, token: found[2] };
+}
 
-// The page opened from an email
-export function EmailLink({ type, token, onDone }: Props) {
+export function EmailLink({ type, token }: { type: EmailLinkType; token: string }) {
+  const { t } = useLanguage();
   const [error, setError] = useState('');
+  const [done, setDone] = useState(false);
+  const [busy, once] = useBusy();
+  const page = t.account.links[type];
   const reset = type === 'reset';
-  const page = pages[type];
 
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const password = String(new FormData(e.currentTarget).get('password'));
-    setError('');
-    api(page.path, 'POST', reset ? { token, newPassword: password } : { token, password })
-      .then(() => onDone(`${page.done} You can sign in.`))
-      .catch((failure: Error) => setError(failure.message));
+    once(async () => {
+      setError('');
+      try {
+        await api(paths[type], 'POST', reset ? { token, newPassword: password } : { token, password });
+        // The link works once: keep it out of the address and the history
+        history.replaceState(null, '', '/');
+        setDone(true);
+      } catch (failure) {
+        const { message } = failure as Error;
+        setError(t.account.errors[message] ?? message);
+      }
+    });
   }
 
   return (
-    <main className="staff">
-      <h1>{page.title}</h1>
-      <form onSubmit={submit}>
-        <input
-          name="password"
-          type="password"
-          minLength={8}
-          required
-          aria-label="Password"
-          placeholder={reset ? 'New password (8+ characters)' : 'Your password'}
-          autoComplete={reset ? 'new-password' : 'current-password'}
-        />
-        <button>{page.button}</button>
-      </form>
-      {error && <p role="alert">{error}</p>}
-      <button onClick={() => onDone('')}>Back to sign in</button>
-    </main>
+    <>
+      <PageTop heading={page.heading} />
+      <div className="wrap page narrow">
+        {done ? (
+          <>
+            <p role="status">{page.done}</p>
+            {/* A full load: the sessions from before the change have ended */}
+            <a className="button" href={hasAccounts() ? '/account' : '/staff'}>
+              {t.account.signIn}
+            </a>
+          </>
+        ) : (
+          <form onSubmit={submit}>
+            <Field
+              label={reset ? t.account.newPassword : t.account.password}
+              hint={reset ? t.account.passwordHint : undefined}
+              name="password"
+              type="password"
+              minLength={8}
+              autoComplete={reset ? 'new-password' : 'current-password'}
+              dir="ltr"
+              required
+            />
+            {error && <p role="alert">{error}</p>}
+            <button className="button" disabled={busy}>
+              {page.button}
+            </button>
+          </form>
+        )}
+      </div>
+    </>
   );
 }

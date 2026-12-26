@@ -31,6 +31,9 @@ services:
         value: '1'
       - key: HIDE_FROM_SEARCH
         value: 'true'
+      # Only for the test, which has no email service. For the real shop remove this and set SMTP_URL and MAIL_FROM
+      - key: REQUIRE_EMAIL_VERIFICATION
+        value: 'false'
       # Only for the test. Remove this line for the real shop, so admins need two-factor login
       - key: REQUIRE_ADMIN_2FA
         value: 'false'

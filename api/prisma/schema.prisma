@@ -92,6 +92,9 @@ model Order {
   phone            String?
   address          String?
   note             String?
+  receive          Receive       @default(DELIVERY)
+  // The day the customer wants it. Empty when they did not say
+  neededOn         DateTime?     @db.Date
   createdAt  DateTime    @default(now())
   lines      OrderLine[]
 
@@ -133,6 +136,11 @@ model Email {
   createdAt DateTime @default(now())
 
   @@index([nextTryAt])
+}
+
+enum Receive {
+  PICKUP
+  DELIVERY
 }
 
 enum PaymentMethod {

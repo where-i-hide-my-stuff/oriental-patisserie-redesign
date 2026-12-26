@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { api } from './api';
+import { Pages } from './Pages';
 import { usePages } from './usePages';
 
 type Message = { id: number; name: string; email: string; message: string; createdAt: string };
@@ -7,38 +8,51 @@ type Message = { id: number; name: string; email: string; message: string; creat
 // What visitors wrote in the contact form
 export function Messages() {
   const [error, setError] = useState('');
-  const { items, hasMore, page, setPage, reload } = usePages<Message>('contact', setError);
+  const { items, hasMore, page, setPage, reload, loading } = usePages<Message>('contact', setError);
 
   async function remove({ id, name }: Message) {
     if (!confirm(`Delete the message from ${name}?`)) return;
     setError('');
     try {
       await api(`contact/${id}`, 'DELETE');
-      reload();
     } catch (e) {
       setError((e as Error).message);
     }
+    reload();
   }
 
   return (
-    <section>
-      <h2>Messages</h2>
-      {!items.length && !error && <p>No messages.</p>}
-      <ul>
+    <>
+      {error && <p role="alert">{error}</p>}
+      {!loading && !items.length && !error && (
+        <p className="empty">No messages. What people write on the contact page appears here.</p>
+      )}
+      <ul className="list">
         {items.map((message) => (
           <li key={message.id} className="message">
-            <strong>{message.name}</strong> <a href={`mailto:${message.email}`}>{message.email}</a>{' '}
-            <time dateTime={message.createdAt}>{new Date(message.createdAt).toLocaleString()}</time>
+            <div className="from">
+              <h2 dir="auto">{message.name}</h2>
+              <time dateTime={message.createdAt}>
+                {new Date(message.createdAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}
+              </time>
+            </div>
             <p dir="auto">{message.message}</p>
-            <button aria-label={`Delete message from ${message.name}`} onClick={() => remove(message)}>
-              Delete
-            </button>
+            <div className="actions">
+              <a className="button soft" href={`mailto:${message.email}`}>
+                Answer {message.email}
+              </a>
+              <button
+                className="button quiet"
+                aria-label={`Delete message from ${message.name}`}
+                onClick={() => remove(message)}
+              >
+                Delete
+              </button>
+            </div>
           </li>
         ))}
       </ul>
-      {page > 1 && <button onClick={() => setPage(page - 1)}>Newer</button>}{' '}
-      {hasMore && <button onClick={() => setPage(page + 1)}>Older</button>}
-      {error && <p role="alert">{error}</p>}
-    </section>
+      <Pages {...{ page, hasMore, setPage }} back="Newer" next="Older" />
+    </>
   );
 }

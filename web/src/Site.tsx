@@ -1,11 +1,14 @@
-import { ReactNode, useEffect, useRef } from 'react';
+import { ReactNode, useEffect, useRef, useState } from 'react';
+import { AccountProvider, hasAccounts, useAccount } from './useAccount';
 import { brand, isDraft } from './brand';
 import { DesignProvider, DesignSwitch } from './design';
+import { EmailLink, findEmailLink } from './EmailLink';
 import { useLanguage } from './language';
 import { Logo } from './Logo';
 import { About } from './pages/About';
 import { Home } from './pages/Home';
 import { Menu } from './pages/Menu';
+import { MyAccount } from './pages/MyAccount';
 import { Order } from './pages/Order';
 import { Link, useAddress } from './router';
 import { Texts } from './texts';
@@ -18,12 +21,15 @@ const pages: Record<string, { title: keyof Texts['titles']; show: (query: URLSea
   '/menu': { title: 'menu', show: (query) => <Menu key={String(query)} query={query} /> },
   '/order': { title: 'order', show: (query) => <Order key={String(query)} query={query} /> },
   '/about': { title: 'about', show: () => <About /> },
+  '/account': { title: 'account', show: (query) => <MyAccount query={query} /> },
 };
 
 // The part of the website that visitors see
 export const Site = () => (
   <DesignProvider>
-    <Pages />
+    <AccountProvider>
+      <Pages />
+    </AccountProvider>
   </DesignProvider>
 );
 
@@ -31,7 +37,10 @@ function Pages() {
   const { language, setLanguage, t } = useLanguage();
   const { pathname, searchParams } = useAddress();
   const path = pathname.replace(/(.)\/$/, '$1');
-  const page = Object.hasOwn(pages, path) ? pages[path] : undefined;
+  const page = Object.hasOwn(pages, path) && (path !== '/account' || hasAccounts()) ? pages[path] : undefined;
+  const { user } = useAccount();
+  // A link from an email, until they go to another page
+  const [link, setLink] = useState(findEmailLink);
   const main = useRef<HTMLElement>(null);
   const shown = useRef(path);
 
@@ -41,7 +50,10 @@ function Pages() {
 
   // Tell screen readers about the new page, but do not take the focus on the first visit
   useEffect(() => {
-    if (shown.current !== path) main.current?.focus({ preventScroll: true });
+    if (shown.current !== path) {
+      main.current?.focus({ preventScroll: true });
+      setLink(null);
+    }
     shown.current = path;
   }, [path]);
 
@@ -70,6 +82,15 @@ function Pages() {
             </Link>
           ))}
         </nav>
+        {hasAccounts() && (
+          <Link
+            to="/account"
+            className="language box:absolute box:start-(--side) box:top-4"
+            current={path === '/account'}
+          >
+            {user ? t.account.nav : t.account.signIn}
+          </Link>
+        )}
         <button
           className="language box:absolute box:end-(--side) box:top-4"
           lang={language === 'en' ? 'ar' : 'en'}
@@ -79,7 +100,9 @@ function Pages() {
         </button>
       </header>
       <main id="content" ref={main} tabIndex={-1}>
-        {page ? (
+        {link ? (
+          <EmailLink {...link} />
+        ) : page ? (
           page.show(searchParams)
         ) : (
           <div className="wrap page">

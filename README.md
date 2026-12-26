@@ -8,8 +8,8 @@ address opens one directly. Home pages: `web/src/pages/HomeChocolate.tsx` and `H
 parts use Tailwind; the menu, order and contact pages still use `web/src/site.css` until a design is chosen.
 
 Website of a pastry shop in Tyre, Lebanon, in Arabic and English. Visitors see the menu, describe a cake
-and send the order on WhatsApp. Staff sign in at `/staff` to change the menu, prices and pictures, and to
-read messages. Built on the Business Template, so accounts, security and deployment work the same way.
+and send the order on WhatsApp. With an account they can also order on the website and follow their orders at
+`/account`. Staff sign in at `/staff` for the orders, the menu and the messages. Built on the Business Template, so accounts, security and deployment work the same way.
 
 ## Before it goes live
 
@@ -27,13 +27,14 @@ While something is missing, the website shows a yellow "Draft" bar and marks the
 ## Test version on Cloudflare (free)
 
 `npm run build:static` makes a version without server and database: no staff page and no contact form, and the menu
-comes from `api/starter-menu/menu.json`. In Cloudflare: Workers & Pages, Create, import this repository, build command
+comes from `api/starter-menu/menu.json`. Accounts and orders need a server too, so there everything goes through
+WhatsApp. In Cloudflare: Workers & Pages, Create, import this repository, build command
 `npm run build:static` (`npm run build` also works there), deploy command `npx wrangler deploy`. Every push to `main` updates it. It is hidden from
 Google (`noindex` in `web/vite.config.ts`).
 
 ## Test version of the full website on Render (free)
 
-With database, staff page and contact form. In Render: New, Blueprint, choose this repository, then type an admin email
+With database, accounts, orders, staff page and contact form. In Render: New, Blueprint, choose this repository, then type an admin email
 and a password of 12+ characters. `render.yaml` does the rest. The site sleeps when nobody uses it, and Render deletes
 the free database after about a month. Two-factor login for admins is off there: turn it on for the real shop.
 
@@ -48,7 +49,10 @@ the free database after about a month. Two-factor login for admins is off there:
 | Pages                                  | `web/src/pages/`                                 |
 | Drawing on the order page | `web/src/art.tsx`                                |
 | The WhatsApp message                   | `web/src/whatsapp.ts`                            |
-| Staff pages                            | `web/src/Staff.tsx`, `Items.tsx`, `Messages.tsx` |
+| Signing in, for everyone | `web/src/SignIn.tsx`, `EmailLink.tsx`, `useAccount.tsx` |
+| Customer's own page | `web/src/pages/MyAccount.tsx` |
+| Staff page: frame and parts | `web/src/Staff.tsx`: `Orders`, `Items`, `ItemForm`, `Messages`, `Users`, `Activity`, `Account` |
+| Look of the staff page | `web/src/staff.css` |
 
 **Design:** follows the website prompt: one idea per design (the chocolate plaque, the gold ribbon), phone first, and
 the same words in both.
@@ -58,9 +62,24 @@ the same words in both.
 **Starter menu:** `npm run menu:starter -w api` (after `npm run build`) fills an empty menu with samples made from
 the shop's photos. The prices are examples. Check everything at `/staff`, then set `menuConfirmed` in `brand.ts`.
 
-A price of 0 is shown as "Price on request". To give someone staff access, they create an account at
-`/staff`, then an admin changes their role there. `onlineOrders` in `brand.ts` turns the template's own
-order form back on for people who are signed in.
+A price of 0 is shown as "Price on request".
+
+## Accounts, orders and the staff page
+
+| Who | Can |
+| --- | --- |
+| Visitor | See the menu, send an order on WhatsApp |
+| Customer | Also order on the website, see their orders at `/account`, cancel one that is still new |
+| Staff | Orders, menu with pictures, messages |
+| Admin | Also change who is staff, block people, and see who did what |
+
+The first admin comes from `ADMIN_EMAIL` and `ADMIN_PASSWORD`. New staff make an account on the website, then an admin
+changes their role at `/staff` under People. Every order has the day it is for, and pickup or delivery. "To make" on the
+staff page shows them by day, soonest first; an order whose day passed stays there until it is paid or cancelled.
+Customers pay the shop, not the website: the page always sends "cash", and the template's transfer option is not used.
+
+`onlineOrders: false` in `brand.ts` removes accounts and orders from the website. Then only WhatsApp is left.
+Without an email service (`SMTP_URL`) nobody gets order emails, and a forgotten password cannot be reset.
 
 The fonts El Messiri and Readex Pro are free to use on websites (SIL Open Font License, next to the font files).
 
@@ -105,28 +124,29 @@ database timeouts, backup and restore commands.
 API documentation in development, Dockerfile, CI (lint, build, tests, audit, secret and code scans),
 weekly dependency update requests.
 
-| Route                                                                                   | Access                                |
-| --------------------------------------------------------------------------------------- | ------------------------------------- |
-| `POST /api/v1/auth/register`, `/api/v1/auth/login`                                      | Anyone                                |
-| `POST /api/v1/auth/logout`                                                              | Signed in                             |
-| `GET /api/v1/auth/me`                                                                   | Signed in                             |
-| `POST /api/v1/auth/password`                                                            | Signed in                             |
-| `GET /api/v1/users?page=1&limit=20`                                                     | Admin                                 |
-| `PATCH /api/v1/users/:id` (`role`, `disabled`)                                          | Admin                                 |
-| `GET /api/v1/health`                                                                    | Anyone                                |
-| `POST /api/v1/auth/verify`, `/forgot`, `/reset`, `/email/confirm`                       | Anyone                                |
-| `POST /api/v1/auth/email` (change email)                                                | Signed in                             |
-| `POST /api/v1/orders/:id/cancel`                                                        | Owner, while new                      |
-| `GET`, `POST /api/v1/orders`, `GET /api/v1/orders/:id`                                  | Signed in (own orders; staff see all) |
-| `PATCH /api/v1/orders/:id` (`status`)                                                   | Admin, staff                          |
-| `GET /api/v1/items?page=1&limit=20` (returns `items` and `hasMore`)                     | Anyone                                |
-| `GET /api/v1/items/:id`                                                                 | Anyone                                |
-| `GET /api/v1/orders/payment-info`                                                       | Signed in                             |
-| `GET /api/v1/items/:id/image`                                                           | Anyone                                |
-| `PUT` (`data`: base64 JPEG, PNG or WebP, up to 2 MB), `DELETE /api/v1/items/:id/image`  | Admin, staff                          |
-| `POST /api/v1/contact`                                                                  | Anyone                                |
-| `GET /api/v1/contact`, `DELETE /api/v1/contact/:id`                                     | Admin, staff                          |
-| `POST /api/v1/items`, `PATCH` and `DELETE /api/v1/items/:id` (delete needs `?version=`) | Admin, staff                          |
+| Route | Access |
+|---|---|
+| `POST /api/v1/auth/register`, `/api/v1/auth/login` | Anyone |
+| `POST /api/v1/auth/logout` | Signed in |
+| `GET /api/v1/auth/me` | Signed in |
+| `POST /api/v1/auth/password` | Signed in |
+| `GET /api/v1/users?page=1&limit=20` | Admin |
+| `PATCH /api/v1/users/:id` (`role`, `disabled`) | Admin |
+| `GET /api/v1/users/audit?page=1&limit=20` (newest first) | Admin |
+| `GET /api/v1/health` | Anyone |
+| `POST /api/v1/auth/verify`, `/forgot`, `/reset`, `/email/confirm` | Anyone |
+| `POST /api/v1/auth/email` (change email) | Signed in |
+| `POST /api/v1/orders/:id/cancel` | Owner, while new |
+| `GET`, `POST /api/v1/orders`, `GET /api/v1/orders/:id` | Signed in (own orders; staff see all). `?from=2030-01-05`: what is still to make, by day |
+| `PATCH /api/v1/orders/:id` (`status`) | Admin, staff |
+| `GET /api/v1/items?page=1&limit=20` (returns `items` and `hasMore`) | Anyone |
+| `GET /api/v1/items/:id` | Anyone |
+| `GET /api/v1/orders/payment-info` | Signed in |
+| `GET /api/v1/items/:id/image` | Anyone |
+| `PUT` (`data`: base64 JPEG, PNG or WebP, up to 2 MB), `DELETE /api/v1/items/:id/image` | Admin, staff |
+| `POST /api/v1/contact` | Anyone |
+| `GET /api/v1/contact`, `DELETE /api/v1/contact/:id` | Admin, staff |
+| `POST /api/v1/items`, `PATCH` and `DELETE /api/v1/items/:id` (delete needs `?version=`) | Admin, staff |
 
 ## Still to do
 
@@ -188,19 +208,19 @@ CI runs the build, tests, migration check, audit and a Docker start on every pus
 `npm start` always runs in production mode. Or build the `Dockerfile`, which applies migrations at start.
 One server serves both the API and the built website. Put it behind HTTPS: the login cookie needs it.
 
-| Setting                         | Value                                                                      |
-| ------------------------------- | -------------------------------------------------------------------------- |
-| `DATABASE_URL`                  | Your production database                                                   |
-| `JWT_SECRET`                    | 32+ random characters, different from development                          |
-| `TOTP_KEY`                      | Another long random value; it encrypts two-factor secrets                  |
-| `APP_ORIGIN`                    | The public address, for example `https://example.com`                      |
-| `HOST`                          | `0.0.0.0` on most hosts. Already set in the Dockerfile                     |
-| `PORT`                          | Only if your host does not set it (default 3000)                           |
-| `TRUST_PROXY`                   | Number of proxies in front, usually `1`                                    |
-| `SMTP_URL`, `MAIL_FROM`         | From your email service                                                    |
-| `ORDER_EMAIL`, `CONTACT_EMAIL`  | Who hears about new orders and messages (default: `ADMIN_EMAIL`)           |
-| `PAYMENT_TRANSFER_INSTRUCTIONS` | Where to send a transfer. Empty means cash on delivery only                |
-| `CURRENCY`, `MAIL_LANGUAGE`     | For emails: for example `USD`, and `en` or `ar` for emails to the business |
+| Setting | Value |
+|---|---|
+| `DATABASE_URL` | Your production database |
+| `JWT_SECRET` | 32+ random characters, different from development |
+| `TOTP_KEY` | Another long random value; it encrypts two-factor secrets |
+| `APP_ORIGIN` | The public address, for example `https://example.com` |
+| `HOST` | `0.0.0.0` on most hosts. Already set in the Dockerfile |
+| `PORT` | Only if your host does not set it (default 3000) |
+| `TRUST_PROXY` | Number of proxies in front, usually `1` |
+| `SMTP_URL`, `MAIL_FROM` | From your email service. Needed, unless `REQUIRE_EMAIL_VERIFICATION=false` |
+| `ORDER_EMAIL`, `CONTACT_EMAIL` | Who hears about new orders and messages (default: `ADMIN_EMAIL`) |
+| `PAYMENT_TRANSFER_INSTRUCTIONS` | Where to send a transfer. Empty means cash on delivery only |
+| `CURRENCY`, `MAIL_LANGUAGE` | For emails: for example `USD`, and `en` or `ar` for emails to the business |
 
 Create the first admin with `node --env-file-if-exists=.env api/dist/seed.js`
 (needs `ADMIN_EMAIL` and `ADMIN_PASSWORD`).
@@ -216,7 +236,8 @@ Create the first admin with `node --env-file-if-exists=.env api/dist/seed.js`
 
 New accounts confirm their email before signing in, and can reset a forgotten password.
 In development, without `SMTP_URL`, emails are printed in the terminal: open the link from there.
-In production set `SMTP_URL` and `MAIL_FROM` from any email service, or set
+In production the app does not start without `SMTP_URL` and `MAIL_FROM`, because nobody could
+confirm a new account. Set them from any email service, or set
 `REQUIRE_EMAIL_VERIFICATION=false` to skip confirmation.
 
 ## Records that belong to a user

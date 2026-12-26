@@ -450,6 +450,26 @@ test('two-factor login, data export, account deletion and audit log', async () =
   assert.ok(await db.auditLog.findFirst({ where: { action: 'account.deleted' } }));
 });
 
+test('the audit log comes in pages, newest first, and says who did it', async () => {
+  const admin = await makeUser('reader', 'ADMIN');
+  for (const action of ['first', 'second'])
+    await db().auditLog.create({ data: { action, actorId: admin.id, targetId: 5 } });
+  // An entry can be about someone who is not in the database
+  await db().auditLog.create({ data: { action: 'third', actorId: 2147483647, targetId: 5 } });
+  const read = async (page) => (await call(`users/audit?limit=2&page=${page}`, { cookie: admin.cookie })).json();
+  const one = await read(1);
+  assert.deepEqual(
+    one.items.map((entry) => [entry.action, entry.actorEmail]),
+    [
+      ['third', null],
+      ['second', admin.email],
+    ],
+  );
+  assert.equal(one.hasMore, true);
+  assert.equal((await read(2)).items[0].action, 'first');
+  assert.deepEqual(await read(100000), { items: [], hasMore: false });
+});
+
 test('item changes are audited', async () => {
   const db = app.get(require('../dist/database/prisma.service').PrismaService);
   const items = app.get(require('../dist/items/items.service').ItemsService);
@@ -637,6 +657,9 @@ test('contact messages: anyone sends, staff read, robots are ignored', async () 
   assert.equal((await remove(customer.cookie)).status, 403);
   assert.equal((await remove(staff.cookie)).status, 200);
   assert.equal((await remove(staff.cookie)).status, 404);
+  // Only the delete that worked is in the audit log
+  const entry = { action: 'contact.deleted', actorId: staff.id, targetId: items[0].id };
+  assert.equal(await db().auditLog.count({ where: entry }), 1);
 
   const old = { ...note, createdAt: new Date(Date.now() - 400 * 86_400_000) };
   const { id } = await db().contactMessage.create({ data: old });
@@ -728,4 +751,58 @@ test('menu texts: Arabic, description and group are saved, kept and checked', as
   for (const wrong of [{ category: 'CAR' }, { category: null }, { description: 'x'.repeat(501) }])
     assert.equal((await send('items', 'POST', { name: 'X', priceCents: 1, ...wrong })).status, 400);
   assert.equal((await (await send('items', 'POST', { name: 'Plain', priceCents: 1 })).json()).category, 'CAKE');
+});
+
+test('orders say the day and pickup or delivery, and staff see what is coming up first', async () => {
+  const me = await makeUser('birthday', 'CUSTOMER');
+  const staff = await makeUser('kitchen', 'STAFF');
+  const priced = await db().item.create({ data: { name: 'Cortina', priceCents: 3500 } });
+  const custom = await db().item.create({ data: { name: 'Your own cake', priceCents: 0 } });
+  const { address, ...contact } = delivery;
+  const day = (offset) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+  const place = async (extra, item = priced, requestId = require('node:crypto').randomUUID()) => {
+    const body = { ...contact, requestId, lines: [{ itemId: item.id, quantity: 1 }], ...extra };
+    const res = await call('orders', { cookie: me.cookie, body });
+    return { status: res.status, order: await res.json() };
+  };
+
+  // A delivery needs an address, a pickup does not and never keeps one
+  assert.equal((await place({ receive: 'DELIVERY' })).status, 400);
+  assert.equal((await place({})).status, 400);
+  assert.equal((await place({ receive: 'POST', address })).status, 400);
+  const late = (await place({ receive: 'PICKUP', address, neededOn: day(9) })).order;
+  assert.deepEqual([late.receive, late.address, late.neededOn.slice(0, 10)], ['PICKUP', null, day(9)]);
+  assert.equal((await place({ address })).order.receive, 'DELIVERY');
+
+  for (const neededOn of ['2030-02-31', 'tomorrow', '2030-1-5', day(-5)])
+    assert.equal((await place({ receive: 'PICKUP', neededOn })).status, 400, neededOn);
+
+  // The same request again finds the order, and another day is another order
+  const id = require('node:crypto').randomUUID();
+  const soon = (await place({ receive: 'PICKUP', neededOn: day(2) }, custom, id)).order;
+  assert.equal((await place({ receive: 'PICKUP', neededOn: day(2) }, custom, id)).order.id, soon.id);
+  assert.equal((await place({ receive: 'PICKUP', neededOn: day(3) }, custom, id)).status, 409);
+  // A cake without a price is not announced as $0.00
+  assert.match(
+    mails.findLast((mail) => mail.to === me.email && mail.subject.includes(`#${soon.id}`)).text,
+    /the price/,
+  );
+
+  // Paid but still to be made stays on the list. Paid and past, or cancelled, does not
+  const status = (order, to) =>
+    call(`orders/${order.id}`, { method: 'PATCH', cookie: staff.cookie, body: { status: to } });
+  const cancelled = (await place({ receive: 'PICKUP', neededOn: day(1) })).order;
+  await status(cancelled, 'CANCELLED');
+  await status(late, 'PAID');
+  const past = (await place({ receive: 'PICKUP', neededOn: day(4) })).order;
+  await status(past, 'PAID');
+  await db().order.update({ where: { id: past.id }, data: { neededOn: new Date(`${day(-3)}T00:00:00Z`) } });
+  const list = await (await call(`orders?limit=100&from=${day(0)}`, { cookie: staff.cookie })).json();
+  const mine = list.items.filter((order) => order.userId === me.id).map((order) => order.id);
+  assert.deepEqual(mine.slice(0, 2), [soon.id, late.id]);
+  assert.ok(!mine.includes(cancelled.id) && !mine.includes(past.id));
+  assert.equal((await call('orders?from=soon', { cookie: staff.cookie })).status, 400);
+  // Customers still see only their own
+  const own = await (await call(`orders?limit=100&from=${day(0)}`, { cookie: me.cookie })).json();
+  assert.ok(own.items.every((order) => order.userId === me.id));
 });

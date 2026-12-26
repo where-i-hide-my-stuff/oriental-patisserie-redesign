@@ -1,39 +1,51 @@
 import { FormEvent, useState } from 'react';
 import { api } from './api';
+import { Field } from './Field';
+import { Password } from './Password';
 import { TwoFactor } from './TwoFactor';
 
-type Props = { twoFactor: boolean; onTwoFactorChange: () => Promise<unknown> };
+type Props = { email: string; twoFactor: boolean; onTwoFactorChange: () => Promise<unknown> };
 
-export function Account({ twoFactor, onTwoFactorChange }: Props) {
+// The staff member's own account. Customers have pages/MyAccount.tsx
+export function Account({ email, twoFactor, onTwoFactorChange }: Props) {
   const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
 
   async function send(e: FormEvent<HTMLFormElement>, path: string, done: () => void) {
     e.preventDefault();
     const form = e.currentTarget;
     setMessage('');
+    setError('');
     try {
       await api(path, 'POST', Object.fromEntries(new FormData(form)));
-      done();
       form.reset();
+      done();
     } catch (err) {
-      setMessage((err as Error).message);
+      setError((err as Error).message);
     }
   }
 
   return (
-    <>
-      <TwoFactor on={twoFactor} onChange={onTwoFactorChange} />
+    <div className="cards">
+      <TwoFactor email={email} on={twoFactor} onChange={onTwoFactorChange} />
+      <Password />
       <section>
-        <h2>Change email</h2>
-        <form onSubmit={(e) => send(e, 'auth/email', () => setMessage('Check the new address to finish the change.'))}>
-          <input name="newEmail" type="email" aria-label="New email" placeholder="New email" required />
-          <input name="password" type="password" aria-label="Password" placeholder="Your password" required />
-          <button>Change email</button>
+        <h2>Email</h2>
+        <p>You sign in with {email}.</p>
+        <form onSubmit={(e) => send(e, 'auth/email', () => setMessage('Open the link we sent to the new address.'))}>
+          <Field label="New email" name="newEmail" type="email" autoComplete="email" required />
+          <Field label="Your password" name="password" type="password" autoComplete="current-password" required />
+          <button className="button soft">Change email</button>
         </form>
+        {message && <p role="status">{message}</p>}
+      </section>
+      <section>
         <h2>Your data</h2>
-        <a href="/api/v1/auth/export" download="my-data.json">
-          Download my data
-        </a>
+        <p>
+          <a href="/api/v1/auth/export" download="my-data.json">
+            Download my data
+          </a>
+        </p>
         <form
           onSubmit={(e) =>
             confirm('Delete your account permanently?')
@@ -41,11 +53,11 @@ export function Account({ twoFactor, onTwoFactorChange }: Props) {
               : e.preventDefault()
           }
         >
-          <input name="password" type="password" aria-label="Password" placeholder="Your password" required />
-          <button>Delete my account</button>
+          <Field label="Your password" name="password" type="password" autoComplete="current-password" required />
+          <button className="button danger">Delete my account</button>
         </form>
-        {message && <p role="alert">{message}</p>}
       </section>
-    </>
+      {error && <p role="alert">{error}</p>}
+    </div>
   );
 }

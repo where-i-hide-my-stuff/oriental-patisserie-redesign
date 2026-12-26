@@ -1,12 +1,19 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
 import { api } from './api';
+import { brand } from './brand';
+import { Field } from './Field';
 import { useBusy } from './useBusy';
 
-type Props = { on: boolean; onChange: () => Promise<unknown> };
+type Props = { email: string; on: boolean; onChange: () => Promise<unknown> };
 
-export function TwoFactor({ on, onChange }: Props) {
+export function TwoFactor({ email, on, onChange }: Props) {
   const [secret, setSecret] = useState('');
   const [codes, setCodes] = useState<string[]>([]);
+  const codeBox = useRef<HTMLDivElement>(null);
+  // On a phone they would appear above the part of the page that is visible
+  useEffect(() => {
+    if (codes.length) codeBox.current?.scrollIntoView?.({ block: 'center' });
+  }, [codes]);
   const [error, setError] = useState('');
   const [busy, once] = useBusy();
 
@@ -49,60 +56,57 @@ export function TwoFactor({ on, onChange }: Props) {
     <section id="two-factor" tabIndex={-1}>
       <h2>Two-factor login</h2>
       {codes.length > 0 && (
-        <p role="status">
-          Save these backup codes now; each works once: <code>{codes.join(' ')}</code>
-        </p>
+        <div ref={codeBox} role="status" className="codes">
+          <p>Save these backup codes now. They are shown only once, and each works once.</p>
+          <code>{codes.join('\n')}</code>
+        </div>
       )}
       {on ? (
         <>
-          <p>Two-factor login is on. To get new backup codes, turn it off and on again.</p>
+          <p>It is on. To get new backup codes, turn it off and on again.</p>
           <form onSubmit={turnOff}>
-            <input
-              name="password"
-              type="password"
-              aria-label="Password"
-              placeholder="Your password"
-              autoComplete="current-password"
-              required
-            />
-            <input
-              name="code"
-              aria-label="6-digit code or backup code"
-              placeholder="6-digit code or backup code"
-              autoComplete="one-time-code"
-              required
-            />
-            <button disabled={busy}>Turn off</button>
+            <Field label="Your password" name="password" type="password" autoComplete="current-password" required />
+            <Field label="6-digit code or backup code" name="code" autoComplete="one-time-code" required />
+            <button className="button soft" disabled={busy}>
+              Turn off
+            </button>
           </form>
         </>
       ) : (
         <>
-          <p>Two-factor login is off. You need an authenticator app to turn it on.</p>
+          <p>
+            It is off. When it is on, signing in also needs a code from an app on your phone, such as Google
+            Authenticator. A stolen password is then not enough.
+          </p>
           <form onSubmit={start}>
-            <input
-              name="password"
-              type="password"
-              aria-label="Password"
-              placeholder="Your password"
-              autoComplete="current-password"
-              required
-            />
-            <button disabled={busy}>Get a key</button>
+            <Field label="Your password" name="password" type="password" autoComplete="current-password" required />
+            <button className="button" disabled={busy}>
+              Get a key
+            </button>
           </form>
           {secret && (
             <form onSubmit={turnOn}>
               <p>
-                Add this key to your authenticator app (time-based): <code>{secret}</code>
+                Add this key to the app (time-based): <code>{secret}</code>
               </p>
-              <input
+              <p>
+                On this phone already?{' '}
+                <a
+                  href={`otpauth://totp/${encodeURIComponent(`${brand.name}:${email}`)}?secret=${secret}&issuer=${encodeURIComponent(brand.name)}`}
+                >
+                  Open the app with the key
+                </a>
+              </p>
+              <Field
+                label="6-digit code from the app"
                 name="code"
-                aria-label="6-digit code"
-                placeholder="6-digit code"
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 required
               />
-              <button disabled={busy}>Turn on</button>
+              <button className="button" disabled={busy}>
+                Turn on
+              </button>
             </form>
           )}
         </>

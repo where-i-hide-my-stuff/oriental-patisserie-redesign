@@ -7,8 +7,9 @@ export const brand = {
   currency: 'USD', // Also set CURRENCY in the server settings
   since: 1992,
   instagram: 'https://www.instagram.com/oriental.patisserie/',
-  // Accounts and ordering on the website itself. Off: customers order on WhatsApp
-  onlineOrders: false,
+  // Customers can make an account and order on the website too. false: only WhatsApp.
+  // The static version has no server, so there it is always only WhatsApp
+  onlineOrders: true,
 
   // Digits only, with the country code: '9613123456'
   // TEMPORARY: a number for testing, not the shop's. Replace it before customers use the website

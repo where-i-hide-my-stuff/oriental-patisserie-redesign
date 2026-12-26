@@ -1,4 +1,6 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useRef, useState } from 'react';
+import { hasAccounts, useAccount } from '../useAccount';
+import { api } from '../api';
 import { CakeBox, CakeColor } from '../art';
 import { brand } from '../brand';
 import { picture } from '../item';
@@ -6,56 +8,124 @@ import { useLanguage } from '../language';
 import { Logo } from '../Logo';
 import { money } from '../money';
 import { PageTop } from '../PageTop';
+import { requestId } from '../requestId';
 import { Link } from '../router';
+import { useBusy } from '../useBusy';
 import { useMenu } from '../useMenu';
-import { CakeOrder, cakeMessage, whatsappLink } from '../whatsapp';
+import { CakeOrder, cakeMessage, dayFromNow, orderLines, whatsappLink } from '../whatsapp';
 
 const colors: CakeColor[] = ['raspberry', 'butter', 'pistachio', 'sky', 'cocoa'];
 
-// The date in the visitor's own time zone, as a date field wants it
-function dayFromNow(days: number) {
-  const day = new Date();
-  day.setDate(day.getDate() + days);
-  return [day.getFullYear(), day.getMonth() + 1, day.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
-}
-
 export function Order({ query }: { query: URLSearchParams }) {
   const { language, t } = useLanguage();
-  // The link from the menu says which cake
+  const { user } = useAccount();
+  // The link from the menu says which cake, or what else
   const asked = query.get('cake')?.slice(0, 100);
-  const { items, failed } = useMenu(!!asked);
+  const { items, failed } = useMenu(!!asked || !!user);
   const item = items?.find(({ name, nameAr }) => asked === name || asked === nameAr);
   const cake = (language === 'ar' && item?.nameAr) || item?.name || asked;
   const photo = item && picture(item);
+  const isCake = !item || item.category === 'CAKE';
   // A cake with a price is made as shown. Without one it is made to order: then the drawing, color and flavor matter
-  const custom = !asked || !!failed || (!!items && !item?.priceCents);
+  const custom = isCake && (!asked || !!failed || (!!items && !item?.priceCents));
+  // What the order on the website is for. Nothing picked: the "own cake" of the menu, if there is one
+  const ordered = item ?? (asked ? undefined : items?.find((one) => one.category === 'CAKE' && !one.priceCents));
+  const orderHere = !!user && !!ordered;
 
   const [order, setOrder] = useState<CakeOrder>({
     name: query.get('name')?.slice(0, 40) || '',
     color: 'raspberry',
     receive: 'pickup',
+    quantity: '1',
   });
+  const [customer, setCustomer] = useState({ customerName: '', phone: '', address: '' });
+  const [placed, setPlaced] = useState<number | null>(null);
+  const [error, setError] = useState('');
+  const [busy, once] = useBusy();
+  // Kept until something changes, so trying again after a lost reply cannot order twice
+  const nextId = useRef(requestId());
+
   const set = (change: Partial<CakeOrder>) => setOrder({ ...order, ...change });
-  const field = (key: 'name' | 'people' | 'flavor' | 'date' | 'note') => ({
+  const field = (key: 'name' | 'people' | 'flavor' | 'date' | 'note' | 'quantity') => ({
     id: key,
     value: order[key] ?? '',
     onChange: (e: { target: { value: string } }) => set({ [key]: e.target.value }),
   });
-
+  const about = (key: keyof typeof customer) => ({
+    id: key,
+    value: customer[key],
+    onChange: (e: { target: { value: string } }) => setCustomer({ ...customer, [key]: e.target.value }),
+  });
   const optional = (label: string) => `${label} (${t.order.optional})`;
+
+  // Only what belongs to the picked item
+  const wanted: CakeOrder = {
+    ...order,
+    cake,
+    ...(!custom && { color: undefined, flavor: undefined }),
+    ...(isCake ? { quantity: undefined } : { name: undefined, people: undefined }),
+  };
+  const openWhatsapp = () => window.open(whatsappLink(cakeMessage(wanted, language)), '_blank', 'noopener');
 
   function send(e: FormEvent) {
     e.preventDefault();
-    window.open(
-      whatsappLink(cakeMessage({ ...order, cake, ...(!custom && { color: undefined, flavor: undefined }) }, language)),
-      '_blank',
-      'noopener',
-    );
+    const button = (e.nativeEvent as SubmitEvent).submitter?.getAttribute('value');
+    if (!orderHere || button === 'whatsapp') return openWhatsapp();
+    once(async () => {
+      setError('');
+      try {
+        const saved = await api<{ id: number }>('orders', 'POST', {
+          requestId: nextId.current,
+          lines: [{ itemId: ordered.id, quantity: isCake ? 1 : Number(order.quantity) }],
+          paymentMethod: 'CASH',
+          receive: order.receive === 'pickup' ? 'PICKUP' : 'DELIVERY',
+          neededOn: order.date,
+          customerName: customer.customerName,
+          phone: customer.phone,
+          ...(order.receive === 'delivery' && { address: customer.address }),
+          // The rest has its own fields above
+          note: orderLines(
+            { ...wanted, cake: undefined, quantity: undefined, date: undefined, receive: undefined },
+            language,
+          ),
+        });
+        setPlaced(saved.id);
+        scrollTo(0, 0);
+      } catch (failure) {
+        const { message } = failure as Error;
+        setError(t.account.errors[message] ?? message);
+      }
+    });
   }
+
+  if (placed)
+    return (
+      <>
+        <PageTop heading={t.order.placed(placed)} text={t.order.placedText} />
+        <div className="wrap page" role="status">
+          <div className="actions">
+            <a
+              className="button"
+              href={whatsappLink(`${t.message.orderNumber(placed)}\n${orderLines(wanted, language)}`)}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {t.order.tell}
+            </a>
+            <Link to="/account" className="button soft">
+              {t.order.see}
+            </Link>
+          </div>
+        </div>
+      </>
+    );
 
   return (
     <>
-      <PageTop heading={t.order.heading} text={t.order.intro} />
+      <PageTop
+        heading={isCake ? t.order.heading : (cake ?? t.order.heading)}
+        text={orderHere ? t.order.introAccount : t.order.intro}
+      />
       <div className="wrap page order">
         <div className="order-cake">
           {custom ? (
@@ -72,25 +142,35 @@ export function Order({ query }: { query: URLSearchParams }) {
                 <h2 dir="auto">{cake}</h2>
                 {item && (
                   <p className="price">
-                    <bdi>{money(item.priceCents)}</bdi>
+                    <bdi>{item.priceCents ? money(item.priceCents) : t.menu.askPrice}</bdi>
                   </p>
                 )}
-                <Link to="/menu?group=CAKE">{t.order.change}</Link>
+                <Link to={isCake ? '/menu?group=CAKE' : '/menu'}>{isCake ? t.order.change : t.order.changeItem}</Link>
               </div>
             </div>
           )}
         </div>
 
-        <form onSubmit={send}>
+        <form onSubmit={send} onChange={() => (nextId.current = requestId())}>
+          {hasAccounts() && user === null && (
+            <p className="picked">
+              <Link to={`/account?next=${encodeURIComponent(location.pathname + location.search)}`}>
+                {t.order.signInFirst}
+              </Link>{' '}
+              {t.order.signInWhy}
+            </p>
+          )}
           {custom && cake && (
             <p className="picked">
               {t.order.cake}: <strong dir="auto">{cake}</strong>
             </p>
           )}
-          <div className="field">
-            <label htmlFor="name">{optional(t.order.name)}</label>
-            <input {...field('name')} maxLength={40} autoComplete="off" />
-          </div>
+          {isCake && (
+            <div className="field">
+              <label htmlFor="name">{optional(t.order.name)}</label>
+              <input {...field('name')} maxLength={40} autoComplete="off" />
+            </div>
+          )}
 
           {custom && (
             <fieldset className="choices swatches">
@@ -108,10 +188,17 @@ export function Order({ query }: { query: URLSearchParams }) {
           )}
 
           <div className="pair">
-            <div className="field">
-              <label htmlFor="people">{t.order.people}</label>
-              <input {...field('people')} type="number" inputMode="numeric" min={1} max={1000} step={1} required />
-            </div>
+            {isCake ? (
+              <div className="field">
+                <label htmlFor="people">{t.order.people}</label>
+                <input {...field('people')} type="number" inputMode="numeric" min={1} max={1000} step={1} required />
+              </div>
+            ) : (
+              <div className="field">
+                <label htmlFor="quantity">{t.order.quantity}</label>
+                <input {...field('quantity')} type="number" inputMode="numeric" min={1} max={1000} step={1} required />
+              </div>
+            )}
             <div className="field">
               <label htmlFor="date">{t.order.date}</label>
               <input
@@ -152,9 +239,57 @@ export function Order({ query }: { query: URLSearchParams }) {
             <small id="note-hint">{t.order.noteHint}</small>
           </div>
 
+          {orderHere && (
+            <>
+              <div className="pair">
+                <div className="field">
+                  <label htmlFor="customerName">{t.order.customer}</label>
+                  <input {...about('customerName')} maxLength={100} autoComplete="name" required />
+                </div>
+                <div className="field">
+                  <label htmlFor="phone">{t.order.phone}</label>
+                  <input
+                    {...about('phone')}
+                    type="tel"
+                    maxLength={20}
+                    autoComplete="tel"
+                    dir="ltr"
+                    aria-describedby="phone-hint"
+                    required
+                  />
+                  <small id="phone-hint">{t.order.phoneHint}</small>
+                </div>
+              </div>
+              {order.receive === 'delivery' && (
+                <div className="field">
+                  <label htmlFor="address">{t.order.address}</label>
+                  <input {...about('address')} maxLength={300} autoComplete="street-address" required />
+                </div>
+              )}
+            </>
+          )}
+
+          {error && <p role="alert">{error}</p>}
           <div className="send">
-            <button className="button">{t.order.send}</button>
-            <p>{t.order.after}</p>
+            {orderHere ? (
+              <>
+                <button className="button" value="here" disabled={busy}>
+                  {busy ? t.order.placing : t.order.place}
+                </button>
+                <p>{t.order.placeAfter}</p>
+                {/* WhatsApp does not need the name, phone and address: the message comes from their own number */}
+                <button className="link" value="whatsapp" formNoValidate>
+                  {t.order.instead}
+                </button>
+              </>
+            ) : (
+              <>
+                <button className="button" value="whatsapp">
+                  {t.order.send}
+                </button>
+                <p>{t.order.after}</p>
+              </>
+            )}
           </div>
           {!brand.whatsapp && <p className="todo-note">{t.order.noNumber}</p>}
         </form>

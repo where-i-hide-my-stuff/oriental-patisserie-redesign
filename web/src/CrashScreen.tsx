@@ -11,10 +11,12 @@ export class CrashScreen extends Component<{ children: ReactNode }, { crashed: b
   render() {
     if (!this.state.crashed) return this.props.children;
     return (
-      <main className="staff" role="alert">
+      <main className="staff door" role="alert">
         <h1>Something went wrong</h1>
         <p>This page stopped working. Reload it to try again.</p>
-        <button onClick={() => location.reload()}>Reload the page</button>
+        <button className="button" onClick={() => location.reload()}>
+          Reload the page
+        </button>
       </main>
     );
   }

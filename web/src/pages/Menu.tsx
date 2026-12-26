@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useAccount } from '../useAccount';
 import { brand } from '../brand';
 import { Category, categories, Item, localText, picture } from '../item';
 import { useLanguage } from '../language';
@@ -80,6 +81,7 @@ export function Menu({ query }: { query: URLSearchParams }) {
 function MenuItem({ item, language }: { item: Item; language: 'en' | 'ar' }) {
   const photo = picture(item);
   const { t } = useLanguage();
+  const { user } = useAccount();
   const { name, description } = localText(item, language);
   return (
     <li>
@@ -93,9 +95,10 @@ function MenuItem({ item, language }: { item: Item; language: 'en' | 'ar' }) {
         </p>
         {description && <p dir="auto">{description}</p>}
       </div>
-      {item.category === 'CAKE' ? (
+      {/* With an account everything can be ordered here. Without one, only a cake needs the form */}
+      {item.category === 'CAKE' || user ? (
         <Link to={`/order?cake=${encodeURIComponent(name)}`} className="button soft">
-          {t.menu.orderCake}
+          {item.category === 'CAKE' ? t.menu.orderCake : t.menu.orderItem}
           <span className="hidden">: {name}</span>
         </Link>
       ) : (

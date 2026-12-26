@@ -128,15 +128,12 @@ test('the writing is on the cake and the order goes to WhatsApp', () => {
 });
 
 test('a cake picked on the menu is shown on the order page, and only its own details are sent', async () => {
-  vi.stubGlobal('fetch', async () =>
-    json({
-      items: [
-        menuItem(1, 'Cortina', 'CAKE', { nameAr: 'كورتينا', priceCents: 3500, photo: '/cortina.jpg' }),
-        menuItem(2, 'Your own cake', 'CAKE', { priceCents: 0 }),
-      ],
-      hasMore: false,
-    }),
-  );
+  shop({
+    items: [
+      menuItem(1, 'Cortina', 'CAKE', { nameAr: 'كورتينا', priceCents: 3500, photo: '/cortina.jpg' }),
+      menuItem(2, 'Your own cake', 'CAKE', { priceCents: 0 }),
+    ],
+  });
   open('/menu');
   fireEvent.click(await screen.findByRole('link', { name: /Order this cake: Cortina/ }));
   expect(await screen.findByRole('heading', { name: 'Cortina' })).toBeTruthy();
@@ -234,6 +231,159 @@ test('the contact form says Sent only after the server has the message', async (
   });
 });
 
+// A small server with accounts. Remembers what was sent
+function shop({ signedIn = false, items = [] as object[], orders = [] as object[], role = 'CUSTOMER' } = {}) {
+  const state = { signedIn, code: false, sent: [] as { path: string; body: Record<string, unknown> }[], fail: '' };
+  vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+    const path = url.replace('/api/v1/', '');
+    const body = init?.body && JSON.parse(String(init.body));
+    if (init?.method !== 'GET') state.sent.push({ path: `${init?.method} ${path}`, body });
+    if (path === 'auth/me')
+      return state.signedIn ? json({ email: 'sara@example.com', role }) : json({ message: 'Unauthorized' }, 401);
+    if (state.fail) return json({ message: state.fail }, 400);
+    if (path === 'auth/login') {
+      if (state.code && !body.code)
+        return json({ message: 'Enter a new 6-digit code from your authenticator app' }, 401);
+      state.signedIn = true;
+    }
+    if (path === 'auth/logout') state.signedIn = false;
+    if (path.startsWith('items')) return json({ items, hasMore: false });
+    if (path.startsWith('orders?')) return json({ items: orders, hasMore: false });
+    if (path === 'orders') return json({ id: 7 });
+    return json({ ok: true });
+  });
+  return state;
+}
+const type = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+
+test('a customer signs in on the way to an order and places it', async () => {
+  const server = shop({ items: [menuItem(1, 'Cortina', 'CAKE', { priceCents: 3500 })] });
+  server.code = true;
+  open('/order?cake=Cortina');
+  // Without an account WhatsApp is the way, as before
+  expect(screen.getByRole('button', { name: 'Send my order on WhatsApp' })).toBeTruthy();
+  fireEvent.click(await screen.findByRole('link', { name: 'Sign in first' }));
+  type('Email', 'sara@example.com');
+  type('Password', 'password123');
+  const send = () => fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+  send();
+  // Asked only from people who use two-factor login
+  await screen.findByLabelText('Code from your authenticator app');
+  expect(screen.queryByRole('alert')).toBeNull();
+  type('Code from your authenticator app', '123456');
+  send();
+
+  fireEvent.click(await screen.findByLabelText('Delivery, if possible'));
+  type('Writing on the cake (optional)', 'Haidar');
+  type('For how many people?', '12');
+  type('For which day?', '2030-01-05');
+  type('Your name', 'Sara');
+  type('Phone number', '70 123 456');
+  type('Where should we bring it?', 'Main street 1');
+  server.fail = 'Enter a valid phone number';
+  fireEvent.click(screen.getByRole('button', { name: 'Order now' }));
+  expect((await screen.findByRole('alert')).textContent).toBe('Enter a valid phone number');
+  server.fail = '';
+  fireEvent.click(await screen.findByRole('button', { name: 'Order now' }));
+  expect(await screen.findByRole('heading', { name: 'Order #7 is with the shop' })).toBeTruthy();
+  const [first, second] = server.sent.filter(({ path }) => path === 'POST orders').map(({ body }) => body);
+  expect(second).toEqual({
+    requestId: expect.any(String),
+    lines: [{ itemId: 1, quantity: 1 }],
+    paymentMethod: 'CASH',
+    receive: 'DELIVERY',
+    neededOn: '2030-01-05',
+    customerName: 'Sara',
+    phone: '70 123 456',
+    address: 'Main street 1',
+    note: 'On the cake: Haidar\nPeople: 12',
+  });
+  // Trying again without a change is the same order, so it cannot arrive twice
+  expect(first.requestId).toBe(second.requestId);
+  const tell = screen.getByRole('link', { name: 'Tell us on WhatsApp' }).getAttribute('href')!;
+  expect(new URL(tell).searchParams.get('text')).toMatch(/order #7\.\nCake: Cortina\nOn the cake: Haidar/);
+});
+
+test('signed in, other things from the menu can be ordered too', async () => {
+  const server = shop({ signedIn: true, items: [menuItem(4, 'Croissant', 'CROISSANT')] });
+  open('/menu');
+  fireEvent.click(await screen.findByRole('link', { name: 'Order: Croissant' }));
+  expect(await screen.findByRole('heading', { level: 1, name: 'Croissant' })).toBeTruthy();
+  // Cake questions make no sense here
+  await vi.waitFor(() => expect(screen.queryByLabelText('For how many people?')).toBeNull());
+  type('How many?', '6');
+  type('For which day?', '2030-01-05');
+  type('Your name', 'Sara');
+  type('Phone number', '70 123 456');
+  fireEvent.click(screen.getByRole('button', { name: 'Order now' }));
+  await screen.findByRole('heading', { name: 'Order #7 is with the shop' });
+  const { body } = server.sent.at(-1)!;
+  expect(body).toMatchObject({ lines: [{ itemId: 4, quantity: 6 }], receive: 'PICKUP', note: '' });
+  expect(body).not.toHaveProperty('address');
+});
+
+test('a customer sees their orders, can cancel a new one, and signs out', async () => {
+  const line = { id: 1, name: 'Your own cake', quantity: 1, priceCents: 0 };
+  const row = { lines: [line], totalCents: 0, receive: 'PICKUP', neededOn: '2030-01-05T00:00:00.000Z' };
+  const server = shop({
+    signedIn: true,
+    orders: [
+      { id: 5, status: 'NEW', ...row },
+      { id: 4, status: 'PAID', ...row },
+    ],
+  });
+  vi.stubGlobal('confirm', () => true);
+  open('/account');
+  expect(await screen.findByText('Waiting for the shop')).toBeTruthy();
+  expect(screen.getAllByText('Saturday, January 5, Pickup').length).toBe(2);
+  expect(screen.getAllByText('Price on request').length).toBe(2);
+  expect(screen.getAllByRole('button', { name: /Cancel this order/ }).length).toBe(1);
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel this order: #5' }));
+  await vi.waitFor(() => expect(server.sent[0]?.path).toBe('POST orders/5/cancel'));
+  expect(screen.queryByRole('link', { name: 'Go to the staff page' })).toBeNull();
+  fireEvent.click(await screen.findByRole('button', { name: 'Sign out' }));
+  expect(await screen.findByRole('button', { name: 'Sign in' })).toBeTruthy();
+});
+
+test('making an account, a forgotten password, and errors in Arabic', async () => {
+  const server = shop();
+  open('/account?next=//evil.example');
+  fireEvent.click(await screen.findByRole('button', { name: 'Create an account' }));
+  type('Email', 'new@example.com');
+  type('Password', 'password123');
+  fireEvent.click(screen.getByRole('button', { name: 'Create an account' }));
+  expect(await screen.findByText(/^Almost done/)).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'I forgot my password' }));
+  expect(screen.queryByLabelText('Password')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Send me a link' }));
+  expect(await screen.findByText(/we sent it a link/)).toBeTruthy();
+  expect(server.sent.map(({ path }) => path)).toEqual(['POST auth/register', 'POST auth/forgot']);
+
+  fireEvent.click(screen.getByRole('button', { name: 'العربية' }));
+  type('كلمة المرور', 'password123');
+  server.fail = 'Incorrect email or password';
+  const send = () => fireEvent.click(document.querySelector('.sign-in form .button')!);
+  send();
+  expect((await screen.findByRole('alert')).textContent).toBe('البريد الإلكتروني أو كلمة المرور غير صحيحة.');
+  // A link cannot send people to another website after signing in
+  server.fail = '';
+  send();
+  await screen.findByRole('heading', { name: 'طلباتك' });
+  expect(location.pathname).toBe('/account');
+});
+
+test('a link from an email opens its own page and works once', async () => {
+  const server = shop();
+  open('/#reset=abc-123');
+  expect(screen.getByRole('heading', { name: 'Choose a new password' })).toBeTruthy();
+  type('New password', 'password123');
+  fireEvent.click(screen.getByRole('button', { name: 'Save password' }));
+  expect(await screen.findByText('Your password is changed.')).toBeTruthy();
+  expect(server.sent[0].body).toEqual({ token: 'abc-123', newPassword: 'password123' });
+  expect(location.hash).toBe('');
+  expect(screen.getAllByRole('link', { name: 'Sign in' }).at(-1)?.getAttribute('href')).toBe('/account');
+});
+
 test('unconfirmed facts are marked, and a wrong address has a way home', () => {
   open('/about');
   expect(screen.getByText('To confirm: Phone')).toBeTruthy();
@@ -250,6 +400,7 @@ test('the static version shows the menu without a server, and no form or staff l
   expect(await screen.findByRole('heading', { name: 'Cortina' })).toBeTruthy();
   expect(document.querySelectorAll('.menu img').length).toBe(7);
   expect(screen.queryByRole('link', { name: 'Staff sign-in' })).toBeNull();
+  expect(screen.queryByRole('link', { name: 'Sign in' })).toBeNull();
   fireEvent.click(screen.getByRole('link', { name: 'Contact' }));
   expect(screen.queryByLabelText('Your message')).toBeNull();
   expect(fetched).not.toHaveBeenCalled();

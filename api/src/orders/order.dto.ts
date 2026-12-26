@@ -1,5 +1,6 @@
+import { applyDecorators } from '@nestjs/common';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { OrderStatus, PaymentMethod } from '@prisma/client';
+import { OrderStatus, PaymentMethod, Receive } from '@prisma/client';
 import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -7,14 +8,24 @@ import {
   ArrayUnique,
   IsIn,
   IsInt,
+  IsISO8601,
   IsOptional,
   IsUUID,
   Matches,
   Max,
   Min,
+  ValidateIf,
   ValidateNested,
 } from 'class-validator';
+import { Page } from '../common/page';
 import { Text } from '../common/text';
+
+// A real day, written 2030-01-05
+const Day = () =>
+  applyDecorators(
+    Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'Write the day like 2030-01-05' }),
+    IsISO8601({ strict: true }, { message: 'This day does not exist' }),
+  );
 
 export class OrderLineInput {
   @IsInt()
@@ -64,14 +75,35 @@ export class OrderInput {
   @ApiProperty()
   phone: string;
 
+  // Left out: delivery
+  @IsOptional()
+  @IsIn(Object.values(Receive))
+  @ApiPropertyOptional({ enum: Receive })
+  receive?: Receive;
+
+  // Only a delivery needs one
+  @ValidateIf(({ receive }: OrderInput) => receive !== 'PICKUP')
   @Text(1, 300)
-  @ApiProperty()
-  address: string;
+  @ApiPropertyOptional()
+  address?: string;
 
   @IsOptional()
-  @Text(0, 500)
+  @Day()
+  @ApiPropertyOptional({ example: '2030-01-05' })
+  neededOn?: string;
+
+  @IsOptional()
+  @Text(0, 1000)
   @ApiPropertyOptional()
   note?: string;
+}
+
+// from: only orders that still need work, soonest first: new ones, and all others for that day or later
+export class OrderPage extends Page {
+  @IsOptional()
+  @Day()
+  @ApiPropertyOptional({ example: '2030-01-05' })
+  from?: string;
 }
 
 export class OrderStatusInput {

@@ -30,13 +30,16 @@ const en = {
     'Your email is being changed',
     'Someone asked to move your account to another address. If it was not you, change your password now.',
   ],
-  orderReceived: (id: number, total: string): Mail => [
+  // total is null when the shop still has to say the price
+  orderReceived: (id: number, total: string | null): Mail => [
     `We received your order #${id}`,
-    `Thank you. Your order #${id} is ${total}. We will contact you about delivery.`,
+    total
+      ? `Thank you. Your order #${id} is ${total}. We will contact you to confirm it.`
+      : `Thank you. We received your order #${id}. We will contact you with the price.`,
   ],
-  newOrder: (id: number, total: string, site: string): Mail => [
+  newOrder: (id: number, total: string | null, site: string, day?: string): Mail => [
     `New order #${id}`,
-    `A new order for ${total} is waiting.\n${site}`,
+    `A new order is waiting: ${total ?? 'price on request'}${day ? `, needed on ${day}` : ''}.\n${site}`,
   ],
   contact: (name: string, email: string, message: string): Mail => [
     'New contact message',
@@ -56,9 +59,14 @@ const ar: typeof en = {
   ],
   orderReceived: (id, total) => [
     `استلمنا طلبك رقم ${id}`,
-    `شكرًا لك. قيمة طلبك رقم ${id} هي ${total}. سنتواصل معك بخصوص التوصيل.`,
+    total
+      ? `شكرًا لك. قيمة طلبك رقم ${id} هي ${total}. سنتواصل معك لتأكيده.`
+      : `شكرًا لك. استلمنا طلبك رقم ${id}. سنتواصل معك لإخبارك بالسعر.`,
   ],
-  newOrder: (id, total, site) => [`طلب جديد رقم ${id}`, `هناك طلب جديد بقيمة ${total}.\n${site}`],
+  newOrder: (id, total, site, day) => [
+    `طلب جديد رقم ${id}`,
+    `هناك طلب جديد: ${total ?? 'السعر عند الطلب'}${day ? `، مطلوب في ${day}` : ''}.\n${site}`,
+  ],
   contact: (name, email, message) => ['رسالة جديدة من الموقع', `من: ${name} <${email}>\n\n${message}`],
 };
 
