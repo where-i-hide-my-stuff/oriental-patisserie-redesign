@@ -133,6 +133,10 @@
     [data-design='box'] & .top .logo {
       width: 5.5rem;
     }
+    /* Below those buttons */
+    [data-design='box'] & .top .tagline {
+      margin-block-start: 1rem;
+    }
     .tagline {
       font-size: 0.875rem;
     }
@@ -1073,6 +1077,9 @@
       .top .logo,
       [data-design='box'] & .top .logo {
         width: 9.5rem;
+      }
+      [data-design='box'] & .top .tagline {
+        margin-block-start: 0;
       }
       .top nav {
         order: 0;
