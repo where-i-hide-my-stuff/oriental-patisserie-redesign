@@ -32,10 +32,3 @@ export const brand = {
   // How many days before the shop needs an order
   daysAhead: null as number | null,
 };
-
-export const isDraft =
-  !brand.menuConfirmed ||
-  !brand.legalReviewed ||
-  [brand.whatsapp, brand.phone, brand.address, brand.hours, brand.delivery, brand.refunds, brand.daysAhead].includes(
-    null,
-  );

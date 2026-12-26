@@ -90,13 +90,6 @@
       padding: 0.25rem var(--side);
       background: var(--tint);
     }
-    .draft {
-      --focus: var(--ink);
-      background: var(--butter);
-      color: var(--ink);
-      font-size: 0.875rem;
-      line-height: 1.35;
-    }
     .todo {
       padding: 0 0.5rem;
       border-radius: 0.25rem;
@@ -164,9 +157,6 @@
     .top nav a[aria-current] {
       border-color: var(--mark);
       font-weight: 600;
-    }
-    .strip p {
-      margin-inline-end: auto;
     }
     .strip .language:first-child {
       margin-inline-end: auto;

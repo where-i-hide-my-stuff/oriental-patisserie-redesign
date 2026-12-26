@@ -1,6 +1,6 @@
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { AccountProvider, hasAccounts, useAccount } from './useAccount';
-import { brand, isDraft } from './brand';
+import { brand } from './brand';
 import { DesignProvider, DesignSwitch } from './design';
 import { EmailLink, findEmailLink } from './EmailLink';
 import { useLanguage } from './language';
@@ -84,8 +84,7 @@ function Pages() {
       <a className="skip" href="#content">
         {t.skip}
       </a>
-      <div className={isDraft ? 'strip draft' : 'strip'}>
-        {isDraft && <p>{t.draft}</p>}
+      <div className="strip">
         <button
           className="language"
           lang={language === 'en' ? 'ar' : 'en'}

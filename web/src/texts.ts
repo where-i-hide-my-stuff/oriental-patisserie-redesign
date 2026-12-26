@@ -19,7 +19,6 @@ const en = {
   otherLanguage: 'العربية',
   design: { label: 'Design', chocolate: 'Chocolate', box: 'Gift box' },
   skip: 'Skip to the content',
-  draft: 'Draft website',
   toConfirm: (what: string) => `To confirm: ${what}`,
   titles: {
     home: 'Custom cakes, croissants and petit four in Tyre',
@@ -357,7 +356,6 @@ const ar: typeof en = {
   otherLanguage: 'English',
   design: { label: 'التصميم', chocolate: 'شوكولا', box: 'علبة هدية' },
   skip: 'انتقل إلى المحتوى',
-  draft: 'نسخة تجريبية',
   toConfirm: (what) => `للتأكيد: ${what}`,
   titles: {
     home: 'كيك حسب الطلب وكرواسون وبيتي فور في صور',

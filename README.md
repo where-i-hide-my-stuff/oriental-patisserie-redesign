@@ -14,7 +14,7 @@ and send the order on WhatsApp. With an account they can also order on the websi
 
 ## Before it goes live
 
-While something is missing, the website shows a yellow "Draft" bar and marks the missing details.
+While something is missing, the website marks it in yellow.
 
 - [ ] The shop checks `web/src/brand.ts`: phone, address, hours (every day?), delivery, refunds (a proposal). Days ahead is still missing. `null` means not confirmed
 - [ ] The shop confirms: currency, Arabic texts and Arabic name, the gold color and the cake colors
