@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { brand } from '../brand';
-import { Category, categories, Item, picture } from '../item';
+import { Category, categories, Item, localText, picture } from '../item';
 import { useLanguage } from '../language';
 import { Logo } from '../Logo';
 import { money } from '../money';
@@ -80,8 +80,7 @@ export function Menu({ query }: { query: URLSearchParams }) {
 function MenuItem({ item, language }: { item: Item; language: 'en' | 'ar' }) {
   const photo = picture(item);
   const { t } = useLanguage();
-  const name = (language === 'ar' && item.nameAr) || item.name;
-  const description = (language === 'ar' && item.descriptionAr) || item.description;
+  const { name, description } = localText(item, language);
   return (
     <li>
       <div className="item-picture">

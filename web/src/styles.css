@@ -1,13 +1,68 @@
-/* Colors, fonts and spacing for the whole website. The gold comes from the shop's logo */
+/* Tailwind, colors, fonts and spacing. The gold comes from the shop's logo.
+   Tailwind's own reset is left out until the staff pages use Tailwind too */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+/* One design at a time: chocolate:... and box:... in front of a class */
+@custom-variant chocolate (&:where([data-design='chocolate'] *));
+@custom-variant box (&:where([data-design='box'] *));
+
+/* Only our own sizes and colors, not Tailwind's */
+@theme {
+  --color-*: initial;
+  --text-*: initial;
+  --font-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --text-4xl: 2.25rem;
+  --text-5xl: 3rem;
+  --text-6xl: 3.75rem;
+}
+@theme inline {
+  --color-white: #fff;
+  --color-page: var(--page);
+  --color-text: var(--text);
+  --color-quiet: var(--quiet);
+  --color-brand: var(--brand);
+  --color-on-brand: var(--on-brand);
+  --color-gold: var(--gold);
+  --color-on-gold: var(--on-gold);
+  --color-tint: var(--tint);
+  --color-butter: var(--butter);
+  --color-ink: var(--ink);
+  --font-display: var(--display);
+  --radius-full: 999px;
+}
+
 @font-face {
-  font-family: 'El Messiri';
-  src: url('./fonts/el-messiri-latin-wght-normal.woff2') format('woff2');
+  font-family: 'Marhey';
+  src: url('./fonts/marhey-latin-wght-normal.woff2') format('woff2');
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Marhey';
+  src: url('./fonts/marhey-arabic-wght-normal.woff2') format('woff2');
+  font-weight: 300 700;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+  font-family: 'Aref Ruqaa';
+  src: url('./fonts/aref-ruqaa-latin-700-normal.woff2') format('woff2');
   font-weight: 400 700;
   font-display: swap;
 }
 @font-face {
-  font-family: 'El Messiri';
-  src: url('./fonts/el-messiri-arabic-wght-normal.woff2') format('woff2');
+  font-family: 'Aref Ruqaa';
+  src: url('./fonts/aref-ruqaa-arabic-700-normal.woff2') format('woff2');
   font-weight: 400 700;
   font-display: swap;
   unicode-range: U+0600-06FF, U+0750-077F, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
@@ -26,38 +81,89 @@
   unicode-range: U+0600-06FF, U+0750-077F, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
 }
 
-:root {
-  color-scheme: light dark;
-  --display: 'El Messiri', 'Trebuchet MS', sans-serif;
-  --font: 'Readex Pro', system-ui, sans-serif;
+@layer base {
+  :root {
+    color-scheme: light dark;
+    --display: var(--font);
+    --font: 'Readex Pro', system-ui, sans-serif;
 
-  --gold: #936901;
-  --on-gold: #fff;
-  --page: light-dark(#fff, #1d120d);
-  --text: light-dark(#2e1a12, #f8ece3);
-  --quiet: light-dark(#6a5246, #cdb7a9);
-  --line: light-dark(#d9c9be, #56423a);
-  --field: light-dark(#fff, #2a1c16);
-  --brand: light-dark(#7d5900, #e9bf55);
-  --on-brand: light-dark(#fff, #2e1a12);
-  --tint: light-dark(#f8efd8, #33231b);
-  --surface: light-dark(#f7f0ea, #2a1c16);
-  --error: light-dark(#a51d32, #ffa3ae);
+    --gold: #936901;
+    --on-gold: #fff;
+    --page: light-dark(#fff, #1d120d);
+    --text: light-dark(#2e1a12, #f8ece3);
+    --quiet: light-dark(#6a5246, #cdb7a9);
+    --line: light-dark(#d9c9be, #56423a);
+    --field: light-dark(#fff, #2a1c16);
+    --brand: light-dark(#7d5900, #e9bf55);
+    --on-brand: light-dark(#fff, #2e1a12);
+    --tint: light-dark(#f8efd8, #33231b);
+    --surface: light-dark(#f7f0ea, #2a1c16);
+    --error: light-dark(#a51d32, #ffa3ae);
 
-  --butter: #f5cf62;
-  --ink: #2e1a12;
+    --butter: #f5cf62;
+    --ink: #2e1a12;
 
-  --radius: 0.5rem;
-  --space: 1rem;
-  background: var(--page);
-  color: var(--text);
-  font-family: var(--font);
-  line-height: 1.6;
-}
-body {
-  margin: 0;
-}
-:focus-visible {
-  outline: 3px solid var(--focus, var(--brand));
-  outline-offset: 3px;
+    --radius: 0.5rem;
+    --space: 1rem;
+    background: var(--page);
+    color: var(--text);
+    font-family: var(--font);
+    line-height: 1.6;
+  }
+  body {
+    margin: 0;
+  }
+  .site,
+  .site * {
+    box-sizing: border-box;
+  }
+  :focus-visible {
+    outline: 3px solid var(--focus, var(--brand));
+    outline-offset: 3px;
+  }
+
+  /* Design 1, chocolate counter: the brown of the shop's photos, gold writing, a little strawberry */
+  :root[data-design='chocolate'] {
+    color-scheme: dark;
+    --display: 'Marhey', 'Trebuchet MS', sans-serif;
+    --page: #22100a;
+    --text: #fbeee2;
+    --quiet: #d3b5a1;
+    --gold: #3b1c11;
+    --on-gold: #fbeee2;
+    --brand: #f0bd4f;
+    --on-brand: #22100a;
+    --tint: #3b1c11;
+    --surface: #3b1c11;
+    --field: #2d160d;
+    --top: #22100a;
+    --on-top: #f0bd4f;
+    --mark: #e8414b;
+    --chip: #3b1c11;
+    --band-focus: #f0bd4f;
+    --radius: 0.75rem;
+    --button-radius: 2rem;
+  }
+  /* Design 2, gift box: white paper, gold satin ribbon */
+  :root[data-design='box'] {
+    color-scheme: light;
+    --display: 'Aref Ruqaa', 'Palatino Linotype', serif;
+    --page: #fff;
+    --text: #2e1a12;
+    --quiet: #6a5246;
+    --gold: #936901;
+    --on-gold: #fff;
+    --brand: #7d5900;
+    --on-brand: #fff;
+    --tint: #fbf4e1;
+    --surface: #fbf4e1;
+    --field: #fff;
+    --top: #fff;
+    --on-top: #7d5900;
+    --mark: #936901;
+    --chip: #fbf4e1;
+    --band-focus: #fff;
+    --radius: 0.125rem;
+    --button-radius: 0.125rem;
+  }
 }

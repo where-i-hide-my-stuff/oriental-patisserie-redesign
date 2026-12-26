@@ -2,6 +2,11 @@
 
 **This is the redesign copy.** The site in use is in `oriental-patisserie`. Fixes there do not arrive here by themselves.
 
+**Two designs to compare:** the button at the bottom changes between Chocolate and Gift box, and `?design=box` in the
+address opens one directly. Home pages: `web/src/pages/HomeChocolate.tsx` and `HomeBox.tsx`. Colors and fonts of each:
+`web/src/styles.css`. After choosing, delete the other home page, its colors and fonts, and `web/src/design.tsx`. New
+parts use Tailwind; the menu, order and contact pages still use `web/src/site.css` until a design is chosen.
+
 Website of a pastry shop in Tyre, Lebanon, in Arabic and English. Visitors see the menu, describe a cake
 and send the order on WhatsApp. Staff sign in at `/staff` to change the menu, prices and pictures, and to
 read messages. Built on the Business Template, so accounts, security and deployment work the same way.
@@ -45,9 +50,8 @@ the free database after about a month. Two-factor login for admins is off there:
 | The WhatsApp message                   | `web/src/whatsapp.ts`                            |
 | Staff pages                            | `web/src/Staff.tsx`, `Items.tsx`, `Messages.tsx` |
 
-**Design:** follows four books: Don't Make Me Think (say what the site is, show where you are, few words),
-Seductive Web Copy (short benefits, captions, buttons that say what happens), Refactoring UI (fixed sizes, one main
-button, few borders) and The Non-Designer's Design Book (strong contrast, one left edge, the same gold band everywhere).
+**Design:** follows the website prompt: one idea per design (the chocolate plaque, the gold ribbon), phone first, and
+the same words in both.
 
 **Photos:** the home page uses the files in `web/src/photos/`. The menu uses the pictures added at `/staff`.
 

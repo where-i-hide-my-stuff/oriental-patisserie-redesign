@@ -1,3 +1,4 @@
+import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, Plugin } from 'vite';
 
@@ -21,6 +22,6 @@ const onCloudflare = Boolean(process.env.WORKERS_CI || process.env.CF_PAGES);
 
 export default defineConfig(({ mode, command }) => ({
   mode: command === 'build' && onCloudflare ? 'static' : mode,
-  plugins: [react(), (mode === 'static' || onCloudflare) && cloudflare],
+  plugins: [react(), tailwindcss(), (mode === 'static' || onCloudflare) && cloudflare],
   server: { proxy: { '/api': 'http://localhost:3000' } },
 }));

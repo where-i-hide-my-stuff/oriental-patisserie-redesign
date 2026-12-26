@@ -19,3 +19,9 @@ export type Item = {
 
 export const picture = (item: Item) =>
   item.photo ?? (item.imageVersion ? `/api/v1/items/${item.id}/image?v=${item.imageVersion}` : null);
+
+// The name and description in the visitor's language, or in English when there is no Arabic one
+export const localText = (item: Item, language: 'en' | 'ar') => ({
+  name: (language === 'ar' && item.nameAr) || item.name,
+  description: (language === 'ar' && item.descriptionAr) || item.description,
+});

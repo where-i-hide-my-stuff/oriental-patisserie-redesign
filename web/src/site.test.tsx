@@ -69,11 +69,36 @@ test('the home page says what the shop makes and leads to the menu', async () =>
     json({ items: [menuItem(1, 'Croissant', 'CROISSANT'), menuItem(2, 'Rose cake', 'CAKE')], hasMore: false }),
   );
   open('/');
-  expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/^Cakes, croissants and petit.four in.Tyre$/);
-  fireEvent.click(screen.getByRole('link', { name: 'Croissants' }));
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/^Birthday cakes, made.by.hand in.Tyre$/);
+  fireEvent.click(screen.getByRole('link', { name: /^Croissants/ }));
   expect(await screen.findByRole('heading', { name: 'Croissant' })).toBeTruthy();
   expect(screen.queryByText('Rose cake')).toBeNull();
   expect(screen.getByText(/^Sample menu/)).toBeTruthy();
+});
+
+test('the button changes the design, keeps what was typed, and remembers the choice', async () => {
+  vi.stubGlobal('fetch', async () =>
+    json({ items: [menuItem(1, 'Cortina', 'CAKE', { nameAr: 'كورتينا' })], hasMore: false }),
+  );
+  open('/');
+  const design = () => document.documentElement.dataset.design;
+  expect(design()).toBe('chocolate');
+  const words = () => screen.getByLabelText<HTMLInputElement>('What should we write on it?');
+  fireEvent.change(words(), { target: { value: 'Sara' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Gift box' }));
+  expect(design()).toBe('box');
+  expect(screen.getByRole('button', { name: 'Gift box' }).getAttribute('aria-pressed')).toBe('true');
+  expect(words().value).toBe('Sara');
+  // The cakes and their links are the same in both designs
+  expect((await screen.findByRole('link', { name: /Cortina/ })).getAttribute('href')).toBe('/order?cake=Cortina');
+  cleanup();
+  expect(design()).toBeUndefined();
+  open('/menu');
+  expect(design()).toBe('box');
+  cleanup();
+  open('/?design=chocolate');
+  expect(design()).toBe('chocolate');
+  expect(await screen.findByRole('link', { name: /Cortina/ })).toBeTruthy();
 });
 
 test('the name typed on the home page is on the drawn cake and goes along to the order', () => {

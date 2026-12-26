@@ -1,5 +1,6 @@
 import { ReactNode, useEffect, useRef } from 'react';
 import { brand, isDraft } from './brand';
+import { DesignProvider, DesignSwitch } from './design';
 import { useLanguage } from './language';
 import { Logo } from './Logo';
 import { About } from './pages/About';
@@ -20,7 +21,13 @@ const pages: Record<string, { title: keyof Texts['titles']; show: (query: URLSea
 };
 
 // The part of the website that visitors see
-export function Site() {
+export const Site = () => (
+  <DesignProvider>
+    <Pages />
+  </DesignProvider>
+);
+
+function Pages() {
   const { language, setLanguage, t } = useLanguage();
   const { pathname, searchParams } = useAddress();
   const path = pathname.replace(/(.)\/$/, '$1');
@@ -51,12 +58,12 @@ export function Site() {
         {t.skip}
       </a>
       {isDraft && <p className="draft">{t.draft}</p>}
-      <header className="top">
-        <Link to="/" className="brand">
+      <header className="top box:relative box:flex-col box:items-center">
+        <Link to="/" className="brand box:me-0 box:justify-items-center">
           <Logo label={brand.name} />
           <span className="tagline">{t.tagline}</span>
         </Link>
-        <nav aria-label={t.nav.label}>
+        <nav aria-label={t.nav.label} className="box:w-full box:max-w-md box:justify-between">
           {links.map(([to, name]) => (
             <Link key={to} to={to} current={path === to}>
               {name}
@@ -64,7 +71,7 @@ export function Site() {
           ))}
         </nav>
         <button
-          className="language"
+          className="language box:absolute box:end-(--side) box:top-4"
           lang={language === 'en' ? 'ar' : 'en'}
           onClick={() => setLanguage(language === 'en' ? 'ar' : 'en')}
         >
@@ -94,11 +101,12 @@ export function Site() {
             </div>
           </section>
         )}
-        <div className="wrap last">
+        <div className="wrap last pb-24!">
           <span>{brand.name}</span>
           {import.meta.env.MODE !== 'static' && <a href="/staff">{t.footer.staff}</a>}
         </div>
       </footer>
+      <DesignSwitch />
     </div>
   );
 }
