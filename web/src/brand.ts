@@ -12,7 +12,7 @@ export const brand = {
   onlineOrders: true,
 
   // Digits only, with the country code: '9613123456'
-  // The same as the phone. Orders arrive only if this number has WhatsApp: send it a test message first
+  // The same as the phone. Tested: messages arrive at the shop
   whatsapp: '9617742057' as string | null,
   // As people should read it: '+961 3 123 456'
   phone: '+961 7 742 057' as string | null,
