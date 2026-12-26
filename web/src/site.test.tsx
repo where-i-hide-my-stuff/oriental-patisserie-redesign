@@ -78,7 +78,7 @@ test('the home page says what the shop makes and leads to the menu', async () =>
   fireEvent.click(screen.getByRole('link', { name: /^Croissants/ }));
   expect(await screen.findByRole('heading', { name: 'Croissant' })).toBeTruthy();
   expect(screen.queryByText('Rose cake')).toBeNull();
-  expect(screen.getByText(/^Sample menu/)).toBeTruthy();
+  expect(screen.queryByText(/^Sample menu/)).toBeNull();
 });
 
 test('the button changes the design, keeps what was typed, and remembers the choice', async () => {
@@ -702,14 +702,14 @@ test('the settings show what is set, and a new email needs its link', async () =
   });
 });
 
-test('the home page answers the doubts, and the legal pages say what is still open', () => {
+test('the home page answers the doubts, and the legal pages say the rules', () => {
   shop();
   open('/');
   expect(screen.getByRole('heading', { name: 'Before you order' })).toBeTruthy();
   expect(screen.getByText('Do I pay now?')).toBeTruthy();
   cleanup();
   open('/privacy');
-  expect(screen.getByText(/needs legal review/)).toBeTruthy();
+  expect(screen.queryByText(/needs legal review/)).toBeNull();
   expect(screen.getByRole('heading', { name: 'Your account and orders' })).toBeTruthy();
   cleanup();
   open('/terms');

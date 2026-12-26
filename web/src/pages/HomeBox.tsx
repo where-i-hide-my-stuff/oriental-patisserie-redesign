@@ -1,5 +1,4 @@
 import { Arrow, Bow, CakeBox, PaperPrint } from '../art';
-import { brand } from '../brand';
 import { picture } from '../item';
 import { Logo } from '../Logo';
 import { Cake3d } from '../Cake3d';
@@ -60,7 +59,6 @@ export function HomeBox({ t, cakes, words, setWords, color, setColor }: HomeProp
             {t.home.makeHeading}
           </h2>
           <p className="text-lg">{t.home.captions.CAKE}</p>
-          {!brand.menuConfirmed && <p className="todo-note mt-4!">{t.menu.sample}</p>}
         </div>
         <ul className="m-0 mt-10 grid list-none grid-cols-2 gap-4 p-0 lg:grid-cols-4 lg:gap-8">
           {cakes.map((item) => {

@@ -1,5 +1,4 @@
 import { Arrow, CakeTop } from '../art';
-import { brand } from '../brand';
 import { picture } from '../item';
 import { Logo } from '../Logo';
 import { Cake3d } from '../Cake3d';
@@ -57,7 +56,6 @@ export function HomeChocolate({ t, cakes, words, setWords, color, setColor }: Ho
           {t.home.makeHeading}
         </h2>
         <p className="mt-2! text-lg text-quiet">{t.home.captions.CAKE}</p>
-        {!brand.menuConfirmed && <p className="todo-note mt-6! w-fit">{t.menu.sample}</p>}
         <ul className="m-0 mt-8 grid list-none grid-cols-2 gap-y-12 p-0 lg:grid-cols-4">
           {cakes.map((item) => (
             <li key={item.id}>

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { EmptyBox } from '../art';
 import { needsForm } from '../basket';
-import { brand } from '../brand';
 import { Category, categories, Item, localText, picture } from '../item';
 import { useLanguage } from '../language';
 import { Logo } from '../Logo';
@@ -50,7 +49,6 @@ export function Menu({ query }: { query: URLSearchParams }) {
           </div>
         ) : (
           <>
-            {!brand.menuConfirmed && <p className="todo-note box:justify-self-center">{t.menu.sample}</p>}
             {used.length > 1 && (
               <fieldset className="choices tabs box:justify-self-center box:justify-center">
                 <legend className="hidden">{t.menu.filter}</legend>

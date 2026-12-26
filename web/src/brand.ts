@@ -25,10 +25,6 @@ export const brand = {
     en: 'Cancel 2 days or more before the day of your order, and you get back everything you paid. Later than that, we have already started on a cake made for you, so we cannot refund it. If something is wrong or damaged, send us a photo on WhatsApp the same day: we make it again or give your money back.',
     ar: 'إذا ألغيت طلبك قبل موعده بيومين أو أكثر، نعيد لك كل ما دفعته. بعد ذلك نكون قد بدأنا بتحضير الكيك الخاص بك، فلا يمكننا إعادة ثمنه. إذا كان في الطلب خطأ أو ضرر، أرسل لنا صورة عبر واتساب في اليوم نفسه: نحضّره من جديد أو نعيد لك المال.',
   } as Both | null,
-  // true once someone who knows the law has read the texts under "legal" in texts.ts
-  legalReviewed: false,
-  // true once the shop has checked every name, price and ingredient at /staff
-  menuConfirmed: false,
   // How many days before the shop needs an order
   daysAhead: null as number | null,
 };

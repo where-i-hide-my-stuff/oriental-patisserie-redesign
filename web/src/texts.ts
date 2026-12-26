@@ -95,7 +95,6 @@ const en = {
     all: 'All',
     filter: 'Show',
     groups: { CAKE: 'Cakes', CROISSANT: 'Croissants', PETIT_FOUR: 'Petit four', OTHER: 'More' },
-    sample: 'Sample menu. The shop still has to confirm the names, prices and ingredients.',
     askPrice: 'Price on request',
     orderCake: 'Order this cake',
     loading: 'Loading the menu…',
@@ -209,7 +208,6 @@ const en = {
     thanks: 'We got your message and will answer by email.',
   },
   legal: {
-    draft: 'Draft: needs legal review before the shop uses it.',
     refunds: 'Cancelling and refunds',
     refundRules: 'Rules for refunds',
     cancel: 'To change or cancel an order, write to the shop on WhatsApp.',
@@ -426,7 +424,6 @@ const ar: typeof en = {
     all: 'الكل',
     filter: 'عرض',
     groups: { CAKE: 'كيك', CROISSANT: 'كرواسون', PETIT_FOUR: 'بيتي فور', OTHER: 'المزيد' },
-    sample: 'منيو تجريبي. لم يؤكد المحل بعد الأسماء والأسعار والمكوّنات.',
     askPrice: 'السعر عند الطلب',
     orderCake: 'اطلب هذا الكيك',
     loading: 'جارٍ تحميل المنيو…',
@@ -532,7 +529,6 @@ const ar: typeof en = {
     thanks: 'وصلتنا رسالتك وسنجيبك عبر البريد الإلكتروني.',
   },
   legal: {
-    draft: 'مسودة: تحتاج إلى مراجعة قانونية قبل أن يعتمدها المحل.',
     refunds: 'الإلغاء واسترداد المال',
     refundRules: 'شروط استرداد المال',
     cancel: 'لتعديل طلب أو إلغائه، راسل المحل عبر واتساب.',

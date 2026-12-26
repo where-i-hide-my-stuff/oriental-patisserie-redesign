@@ -14,7 +14,6 @@ export function Legal({ page }: { page: 'privacy' | 'terms' }) {
     <>
       <PageTop heading={t.titles[page]} />
       <div className="wrap page legal">
-        {!brand.legalReviewed && <p className="todo-note">{t.legal.draft}</p>}
         {parts.map(({ heading, text }) => (
           <section key={heading}>
             <h2>{heading}</h2>

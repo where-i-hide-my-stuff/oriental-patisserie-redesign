@@ -20,8 +20,8 @@ While something is missing, the website marks it in yellow.
 - [ ] The shop confirms: currency, Arabic texts and Arabic name, the gold color and the cake colors
 - [ ] The original logo file (`web/src/Logo.tsx` is redrawn from a small picture) and a petit four photo
 - [ ] The shop agrees to every photo, and so does the person in the kitchen photo
-- [ ] The real menu at `/staff`: names, prices and above all ingredients. Then `menuConfirmed: true` in `brand.ts`
-- [ ] The rules for refunds in `brand.ts`, and someone who knows the law reads `/privacy` and `/terms` (texts under `legal` in `texts.ts`). Then `legalReviewed: true`
+- [ ] The real menu at `/staff`: names, prices and above all ingredients.
+- [ ] The rules for refunds in `brand.ts`, and someone who knows the law reads `/privacy` and `/terms` (texts under `legal` in `texts.ts`).
 - [ ] Permission from parents before showing children or their names
 - [ ] In `web/index.html`, write the full address in `og:image` once the domain is known
 
@@ -71,7 +71,7 @@ the same words in both.
 **Photos:** the home page uses the files in `web/src/photos/`. The menu uses the pictures added at `/staff`.
 
 **Starter menu:** `npm run menu:starter -w api` (after `npm run build`) fills an empty menu with samples made from
-the shop's photos. The prices are examples. Check everything at `/staff`, then set `menuConfirmed` in `brand.ts`.
+the shop's photos. The prices are examples. Check everything at `/staff` before customers order: the website no longer says that the menu is a sample.
 
 A price of 0 is shown as "Price on request".
 

@@ -131,7 +131,7 @@
     }
     /* Between two buttons in the gift box design */
     [data-design='box'] & .top .logo {
-      width: 7rem;
+      width: 5.5rem;
     }
     .tagline {
       font-size: 0.875rem;
