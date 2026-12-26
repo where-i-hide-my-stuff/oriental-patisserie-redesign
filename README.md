@@ -42,25 +42,27 @@ the free database after about a month. Two-factor login for admins is off there:
 
 ## Where things are
 
-| Change                                 | File                                             |
-| -------------------------------------- | ------------------------------------------------ |
-| Facts about the shop                   | `web/src/brand.ts`                               |
-| Every text, English and Arabic         | `web/src/texts.ts`                               |
-| Colors and fonts                       | `web/src/styles.css`                             |
-| Look of the public pages               | `web/src/site.css`                               |
-| Pages                                  | `web/src/pages/`                                 |
-| Drawing on the order page | `web/src/art.tsx`                                |
-| Basket: rules and message, storage, page | `web/src/basket.ts`, `useBasket.tsx`, `pages/Basket.tsx` |
-| Day, pickup and sending, for every order | `web/src/Checkout.tsx` |
-| Text fields: checks, messages, show password | `web/src/Field.tsx` |
-| Photos of the shop, in two sizes | `web/src/Photo.tsx` |
-| Price on a picture | `web/src/Price.tsx` |
-| Questions on the home page | `web/src/Doubts.tsx` |
-| The WhatsApp message                   | `web/src/whatsapp.ts`                            |
-| Signing in, for everyone | `web/src/SignIn.tsx`, `EmailLink.tsx`, `useAccount.tsx` |
-| Customer's own page | `web/src/pages/MyAccount.tsx` |
-| Staff page: frame and parts | `web/src/Staff.tsx`: `Orders`, `Items`, `ItemForm`, `Messages`, `Users`, `Activity`, `Account` |
-| Look of the staff page | `web/src/staff.css` |
+| Change                                                    | File                                                                                           |
+| --------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Facts about the shop                                      | `web/src/brand.ts`                                                                             |
+| Every text, English and Arabic                            | `web/src/texts.ts`                                                                             |
+| Colors and fonts                                          | `web/src/styles.css`                                                                           |
+| Look of the public pages                                  | `web/src/site.css`                                                                             |
+| Pages                                                     | `web/src/pages/`                                                                               |
+| Drawing on the order page                                 | `web/src/art.tsx`                                                                              |
+| Basket: rules and message, storage, page                  | `web/src/basket.ts`, `useBasket.tsx`, `pages/Basket.tsx`                                       |
+| Day, pickup and sending, for every order                  | `web/src/Checkout.tsx`                                                                         |
+| Text fields: checks, messages, show password              | `web/src/Field.tsx`                                                                            |
+| Photos of the shop, in two sizes                          | `web/src/Photo.tsx`                                                                            |
+| Price on a picture                                        | `web/src/Price.tsx`                                                                            |
+| Videos: when they play and when only the picture shows    | `web/src/Clip.tsx`, files in `web/public/video`                                                |
+| Christmas part of the home page (December 1 to January 6) | `web/src/Christmas.tsx`                                                                        |
+| Questions on the home page                                | `web/src/Doubts.tsx`                                                                           |
+| The WhatsApp message                                      | `web/src/whatsapp.ts`                                                                          |
+| Signing in, for everyone                                  | `web/src/SignIn.tsx`, `EmailLink.tsx`, `useAccount.tsx`                                        |
+| Customer's own page                                       | `web/src/pages/MyAccount.tsx`                                                                  |
+| Staff page: frame and parts                               | `web/src/Staff.tsx`: `Orders`, `Items`, `ItemForm`, `Messages`, `Users`, `Activity`, `Account` |
+| Look of the staff page                                    | `web/src/staff.css`                                                                            |
 
 **Design:** follows the website prompt: one idea per design (the chocolate plaque, the gold ribbon), phone first, and
 the same words in both.
@@ -78,12 +80,12 @@ most 5 cakes at a time. The website cannot see whether a WhatsApp message was se
 
 ## Accounts, orders and the staff page
 
-| Who | Can |
-| --- | --- |
-| Visitor | See the menu, send an order on WhatsApp |
+| Who      | Can                                                                                     |
+| -------- | --------------------------------------------------------------------------------------- |
+| Visitor  | See the menu, send an order on WhatsApp                                                 |
 | Customer | Also order on the website, see their orders at `/account`, cancel one that is still new |
-| Staff | Orders, menu with pictures, messages |
-| Admin | Also change who is staff, block people, and see who did what |
+| Staff    | Orders, menu with pictures, messages                                                    |
+| Admin    | Also change who is staff, block people, and see who did what                            |
 
 The first admin comes from `ADMIN_EMAIL` and `ADMIN_PASSWORD`. New staff make an account on the website, then an admin
 changes their role at `/staff` under People. Every order has the day it is for, and pickup or delivery. "To make" on the
@@ -136,29 +138,29 @@ database timeouts, backup and restore commands.
 API documentation in development, Dockerfile, CI (lint, build, tests, audit, secret and code scans),
 weekly dependency update requests.
 
-| Route | Access |
-|---|---|
-| `POST /api/v1/auth/register`, `/api/v1/auth/login` | Anyone |
-| `POST /api/v1/auth/logout` | Signed in |
-| `GET /api/v1/auth/me` | Signed in |
-| `POST /api/v1/auth/password` | Signed in |
-| `GET /api/v1/users?page=1&limit=20` | Admin |
-| `PATCH /api/v1/users/:id` (`role`, `disabled`) | Admin |
-| `GET /api/v1/users/audit?page=1&limit=20` (newest first) | Admin |
-| `GET /api/v1/health` | Anyone |
-| `POST /api/v1/auth/verify`, `/forgot`, `/reset`, `/email/confirm` | Anyone |
-| `POST /api/v1/auth/email` (change email) | Signed in |
-| `POST /api/v1/orders/:id/cancel` | Owner, while new |
-| `GET`, `POST /api/v1/orders`, `GET /api/v1/orders/:id` | Signed in (own orders; staff see all). `?from=2030-01-05`: what is still to make, by day |
-| `PATCH /api/v1/orders/:id` (`status`) | Admin, staff |
-| `GET /api/v1/items?page=1&limit=20` (returns `items` and `hasMore`) | Anyone |
-| `GET /api/v1/items/:id` | Anyone |
-| `GET /api/v1/orders/payment-info` | Signed in |
-| `GET /api/v1/items/:id/image` | Anyone |
-| `PUT` (`data`: base64 JPEG, PNG or WebP, up to 2 MB), `DELETE /api/v1/items/:id/image` | Admin, staff |
-| `POST /api/v1/contact` | Anyone |
-| `GET /api/v1/contact`, `DELETE /api/v1/contact/:id` | Admin, staff |
-| `POST /api/v1/items`, `PATCH` and `DELETE /api/v1/items/:id` (delete needs `?version=`) | Admin, staff |
+| Route                                                                                   | Access                                                                                   |
+| --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `POST /api/v1/auth/register`, `/api/v1/auth/login`                                      | Anyone                                                                                   |
+| `POST /api/v1/auth/logout`                                                              | Signed in                                                                                |
+| `GET /api/v1/auth/me`                                                                   | Signed in                                                                                |
+| `POST /api/v1/auth/password`                                                            | Signed in                                                                                |
+| `GET /api/v1/users?page=1&limit=20`                                                     | Admin                                                                                    |
+| `PATCH /api/v1/users/:id` (`role`, `disabled`)                                          | Admin                                                                                    |
+| `GET /api/v1/users/audit?page=1&limit=20` (newest first)                                | Admin                                                                                    |
+| `GET /api/v1/health`                                                                    | Anyone                                                                                   |
+| `POST /api/v1/auth/verify`, `/forgot`, `/reset`, `/email/confirm`                       | Anyone                                                                                   |
+| `POST /api/v1/auth/email` (change email)                                                | Signed in                                                                                |
+| `POST /api/v1/orders/:id/cancel`                                                        | Owner, while new                                                                         |
+| `GET`, `POST /api/v1/orders`, `GET /api/v1/orders/:id`                                  | Signed in (own orders; staff see all). `?from=2030-01-05`: what is still to make, by day |
+| `PATCH /api/v1/orders/:id` (`status`)                                                   | Admin, staff                                                                             |
+| `GET /api/v1/items?page=1&limit=20` (returns `items` and `hasMore`)                     | Anyone                                                                                   |
+| `GET /api/v1/items/:id`                                                                 | Anyone                                                                                   |
+| `GET /api/v1/orders/payment-info`                                                       | Signed in                                                                                |
+| `GET /api/v1/items/:id/image`                                                           | Anyone                                                                                   |
+| `PUT` (`data`: base64 JPEG, PNG or WebP, up to 2 MB), `DELETE /api/v1/items/:id/image`  | Admin, staff                                                                             |
+| `POST /api/v1/contact`                                                                  | Anyone                                                                                   |
+| `GET /api/v1/contact`, `DELETE /api/v1/contact/:id`                                     | Admin, staff                                                                             |
+| `POST /api/v1/items`, `PATCH` and `DELETE /api/v1/items/:id` (delete needs `?version=`) | Admin, staff                                                                             |
 
 ## Still to do
 
@@ -220,19 +222,19 @@ CI runs the build, tests, migration check, audit and a Docker start on every pus
 `npm start` always runs in production mode. Or build the `Dockerfile`, which applies migrations at start.
 One server serves both the API and the built website. Put it behind HTTPS: the login cookie needs it.
 
-| Setting | Value |
-|---|---|
-| `DATABASE_URL` | Your production database |
-| `JWT_SECRET` | 32+ random characters, different from development |
-| `TOTP_KEY` | Another long random value; it encrypts two-factor secrets |
-| `APP_ORIGIN` | The public address, for example `https://example.com` |
-| `HOST` | `0.0.0.0` on most hosts. Already set in the Dockerfile |
-| `PORT` | Only if your host does not set it (default 3000) |
-| `TRUST_PROXY` | Number of proxies in front, usually `1` |
-| `SMTP_URL`, `MAIL_FROM` | From your email service. Needed, unless `REQUIRE_EMAIL_VERIFICATION=false` |
-| `ORDER_EMAIL`, `CONTACT_EMAIL` | Who hears about new orders and messages (default: `ADMIN_EMAIL`) |
-| `PAYMENT_TRANSFER_INSTRUCTIONS` | Where to send a transfer. Empty means cash on delivery only |
-| `CURRENCY`, `MAIL_LANGUAGE` | For emails: for example `USD`, and `en` or `ar` for emails to the business |
+| Setting                         | Value                                                                      |
+| ------------------------------- | -------------------------------------------------------------------------- |
+| `DATABASE_URL`                  | Your production database                                                   |
+| `JWT_SECRET`                    | 32+ random characters, different from development                          |
+| `TOTP_KEY`                      | Another long random value; it encrypts two-factor secrets                  |
+| `APP_ORIGIN`                    | The public address, for example `https://example.com`                      |
+| `HOST`                          | `0.0.0.0` on most hosts. Already set in the Dockerfile                     |
+| `PORT`                          | Only if your host does not set it (default 3000)                           |
+| `TRUST_PROXY`                   | Number of proxies in front, usually `1`                                    |
+| `SMTP_URL`, `MAIL_FROM`         | From your email service. Needed, unless `REQUIRE_EMAIL_VERIFICATION=false` |
+| `ORDER_EMAIL`, `CONTACT_EMAIL`  | Who hears about new orders and messages (default: `ADMIN_EMAIL`)           |
+| `PAYMENT_TRANSFER_INSTRUCTIONS` | Where to send a transfer. Empty means cash on delivery only                |
+| `CURRENCY`, `MAIL_LANGUAGE`     | For emails: for example `USD`, and `en` or `ar` for emails to the business |
 
 Create the first admin with `node --env-file-if-exists=.env api/dist/seed.js`
 (needs `ADMIN_EMAIL` and `ADMIN_PASSWORD`).

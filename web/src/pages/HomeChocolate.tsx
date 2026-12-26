@@ -2,6 +2,8 @@ import { Arrow, CakeTop } from '../art';
 import { brand } from '../brand';
 import { picture } from '../item';
 import { Logo } from '../Logo';
+import { Christmas } from '../Christmas';
+import { Clip } from '../Clip';
 import { Doubts } from '../Doubts';
 import { Photo } from '../Photo';
 import { Plaque, Price } from '../Price';
@@ -16,15 +18,21 @@ export function HomeChocolate({ t, cakes, words, setWords }: HomeProps) {
       {/* The upper half of the photo is empty cloth: the headline stands there, and the cake below it */}
       <section className="relative isolate flex min-h-[clamp(32rem,100svh-17rem,42rem)] flex-col gap-6 overflow-hidden px-(--side) pt-4 pb-6 md:min-h-[clamp(44rem,100svh-17rem,55rem)] lg:min-h-[clamp(34rem,100svh-14rem,44rem)] lg:justify-center">
         <div className="absolute inset-0 top-28 -z-1 lg:start-[38%] lg:top-0">
-          <Photo
-            name="cake"
-            first
-            alt={t.home.cakePhoto}
-            sizes="(min-width: 64rem) 62vw, 100vw"
-            className="size-full object-cover object-[45%_100%] lg:object-[50%_78%]"
-          />
-          <div className="absolute inset-0 bg-[linear-gradient(var(--brown-900)_0%,rgb(34_16_10/0.55)_22%,transparent_45%,transparent_78%,var(--brown-900)_100%)]" />
-          <div className="absolute inset-0 bg-linear-to-r from-page to-transparent to-45% max-lg:hidden rtl:bg-linear-to-l" />
+          <Clip
+            src="/video/opening-chocolate.mp4"
+            className="object-[45%_100%] lg:object-[50%_78%]"
+            corner="end-(--side) bottom-16"
+          >
+            <Photo
+              name="cake"
+              first
+              alt={t.home.cakePhoto}
+              sizes="(min-width: 64rem) 62vw, 100vw"
+              className="size-full object-cover object-[45%_100%] lg:object-[50%_78%]"
+            />
+          </Clip>
+          <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(var(--brown-900)_0%,rgb(34_16_10/0.55)_22%,transparent_45%,transparent_66%,var(--brown-900)_95%)]" />
+          <div className="pointer-events-none absolute inset-0 bg-linear-to-r from-page from-25% to-transparent to-65% xl:from-0% xl:to-45% max-lg:hidden rtl:bg-linear-to-l" />
         </div>
         <div className="grid max-w-xl gap-4">
           <h1 className="text-4xl sm:text-5xl lg:text-6xl">{t.home.heading}</h1>
@@ -70,6 +78,8 @@ export function HomeChocolate({ t, cakes, words, setWords }: HomeProps) {
           {t.home.menu}
         </Link>
       </section>
+
+      <Christmas />
 
       <section aria-labelledby="words" className="bg-tint px-(--side) py-16 lg:py-24">
         <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">

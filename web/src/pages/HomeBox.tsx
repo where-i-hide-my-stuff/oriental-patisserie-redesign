@@ -2,6 +2,8 @@ import { Arrow, Bow, CakeBox, PaperPrint } from '../art';
 import { brand } from '../brand';
 import { picture } from '../item';
 import { Logo } from '../Logo';
+import { Christmas } from '../Christmas';
+import { Clip } from '../Clip';
 import { Doubts } from '../Doubts';
 import { Photo } from '../Photo';
 import { Price } from '../Price';
@@ -30,13 +32,19 @@ export function HomeBox({ t, cakes, words, setWords }: HomeProps) {
         <div className="relative mt-20 grid place-items-center px-(--side)">
           <div className="ribbon absolute inset-x-0 top-[calc(50%-1.75rem)] h-14" />
           <div className="relative w-full max-w-lg">
-            <Photo
-              name="cortina"
-              first
-              alt={t.home.cortinaPhoto}
-              sizes="(min-width: 36rem) 32rem, 100vw"
-              className="block h-auto w-full border-12 border-solid border-gold"
-            />
+            <div className="border-12 border-solid border-gold">
+              <div className="relative">
+                <Clip src="/video/opening-box.mp4">
+                  <Photo
+                    name="cortina"
+                    first
+                    alt={t.home.cortinaPhoto}
+                    sizes="(min-width: 36rem) 32rem, 100vw"
+                    className="block h-auto w-full"
+                  />
+                </Clip>
+              </div>
+            </div>
             <Bow className="absolute inset-x-0 -top-14 mx-auto w-44" />
           </div>
         </div>
@@ -90,6 +98,8 @@ export function HomeBox({ t, cakes, words, setWords }: HomeProps) {
           </Link>
         </div>
       </section>
+
+      <Christmas />
 
       <section aria-labelledby="words" className="px-(--side) py-16 lg:py-24">
         <div className="mx-auto grid max-w-5xl items-center gap-8 lg:grid-cols-2 lg:gap-16">
