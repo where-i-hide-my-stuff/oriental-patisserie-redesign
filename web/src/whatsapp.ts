@@ -1,9 +1,8 @@
 import { brand } from './brand';
 import { Language, texts, Texts } from './texts';
 
-export type CakeOrder = {
+export type OrderText = {
   cake?: string;
-  quantity?: string;
   name?: string;
   color?: keyof Texts['order']['colors'];
   people?: string;
@@ -33,11 +32,10 @@ export function when(date: string | undefined, language: Language) {
 }
 
 // Only what the customer filled in, one line each
-export function orderLines(order: CakeOrder, language: Language) {
+export function orderLines(order: OrderText, language: Language) {
   const { message, order: form } = texts[language];
   const lines: [string, string | undefined][] = [
     [message.cake, order.cake],
-    [message.quantity, order.quantity],
     [message.name, order.name],
     [message.color, order.color && form.colors[order.color]],
     [message.people, order.people],
@@ -48,9 +46,6 @@ export function orderLines(order: CakeOrder, language: Language) {
   ];
   return lines.flatMap(([label, value]) => (value?.trim() ? [`${label}: ${value.trim()}`] : [])).join('\n');
 }
-
-export const cakeMessage = (order: CakeOrder, language: Language) =>
-  `${texts[language].message.greeting}\n${orderLines(order, language)}`;
 
 // Without a number, WhatsApp lets the person choose a chat
 export const whatsappLink = (text: string) => `https://wa.me/${brand.whatsapp ?? ''}?text=${encodeURIComponent(text)}`;

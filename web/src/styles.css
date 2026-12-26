@@ -110,6 +110,10 @@
     font-family: var(--font);
     line-height: 1.6;
   }
+  /* What the keyboard reaches does not end up under the basket bar */
+  :root:has(.basket-bar a) {
+    scroll-padding-block-end: 5rem;
+  }
   body {
     margin: 0;
   }

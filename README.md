@@ -49,6 +49,8 @@ the free database after about a month. Two-factor login for admins is off there:
 | Look of the public pages               | `web/src/site.css`                               |
 | Pages                                  | `web/src/pages/`                                 |
 | Drawing on the order page | `web/src/art.tsx`                                |
+| Basket: rules and message, storage, page | `web/src/basket.ts`, `useBasket.tsx`, `pages/Basket.tsx` |
+| Day, pickup and sending, for every order | `web/src/Checkout.tsx` |
 | The WhatsApp message                   | `web/src/whatsapp.ts`                            |
 | Signing in, for everyone | `web/src/SignIn.tsx`, `EmailLink.tsx`, `useAccount.tsx` |
 | Customer's own page | `web/src/pages/MyAccount.tsx` |
@@ -64,6 +66,10 @@ the same words in both.
 the shop's photos. The prices are examples. Check everything at `/staff`, then set `menuConfirmed` in `brand.ts`.
 
 A price of 0 is shown as "Price on request".
+
+**Basket:** a cake goes through the order form for its details, everything else goes in with one press. The whole basket
+leaves as one WhatsApp message, or as one order for people who are signed in. It is kept in the visitor's browser only, at
+most 5 cakes at a time. The website cannot see whether a WhatsApp message was sent, so it asks before emptying the basket.
 
 ## Accounts, orders and the staff page
 

@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { useAccount } from '../useAccount';
+import { needsForm } from '../basket';
 import { brand } from '../brand';
 import { Category, categories, Item, localText, picture } from '../item';
 import { useLanguage } from '../language';
 import { Logo } from '../Logo';
 import { money } from '../money';
 import { PageTop } from '../PageTop';
+import { AddToBasket } from '../Quantity';
 import { Link } from '../router';
 import { useMenu } from '../useMenu';
 import { whatsappLink } from '../whatsapp';
@@ -83,7 +84,6 @@ export function Menu({ query }: { query: URLSearchParams }) {
 function MenuItem({ item, language }: { item: Item; language: 'en' | 'ar' }) {
   const photo = picture(item);
   const { t } = useLanguage();
-  const { user } = useAccount();
   const { name, description } = localText(item, language);
   return (
     <li>
@@ -97,17 +97,14 @@ function MenuItem({ item, language }: { item: Item; language: 'en' | 'ar' }) {
         </p>
         {description && <p dir="auto">{description}</p>}
       </div>
-      {/* With an account everything can be ordered here. Without one, only a cake needs the form */}
-      {item.category === 'CAKE' || user ? (
+      {/* A cake needs its details first */}
+      {needsForm(item) ? (
         <Link to={`/order?cake=${encodeURIComponent(name)}`} className="button soft">
-          {item.category === 'CAKE' ? t.menu.orderCake : t.menu.orderItem}
+          {t.menu.orderCake}
           <span className="hidden">: {name}</span>
         </Link>
       ) : (
-        <a className="button soft" href={whatsappLink(t.message.item(name))} target="_blank" rel="noreferrer">
-          {t.menu.order}
-          <span className="hidden">: {name}</span>
-        </a>
+        <AddToBasket item={item} />
       )}
     </li>
   );

@@ -2,9 +2,10 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { nameLines } from './art';
+import { whatsappOrder } from './basket';
 import { LanguageProvider } from './language';
 import { Site } from './Site';
-import { cakeMessage, whatsappLink, when } from './whatsapp';
+import { whatsappLink, when } from './whatsapp';
 
 const json = (body: object, status = 200) => new Response(JSON.stringify(body), { status });
 const menuItem = (id: number, name: string, category: string, more = {}) => ({
@@ -40,10 +41,11 @@ afterEach(() => {
 });
 
 test('the message holds only what was filled in, in the right language', () => {
-  expect(cakeMessage({ name: ' Sara ', flavor: '  ', receive: 'pickup' }, 'en')).toBe(
+  const cake = (details: object) => [{ id: 'a', name: '', quantity: 1, cake: details }];
+  expect(whatsappOrder(cake({ name: ' Sara ', flavor: '  ' }), { receive: 'pickup' }, null, 'en')).toBe(
     'Hello! I would like to order a cake.\nOn the cake: Sara\nPickup or delivery: Pickup',
   );
-  expect(cakeMessage({ color: 'sky' }, 'ar')).toMatch(/اللون: أزرق سماوي$/);
+  expect(whatsappOrder(cake({ color: 'sky' }), {}, null, 'ar')).toMatch(/اللون: أزرق سماوي$/);
 });
 
 test('days are written out, and a half-typed day is left out', () => {
@@ -277,6 +279,8 @@ test('a customer signs in on the way to an order and places it', async () => {
   type('Writing on the cake (optional)', 'Haidar');
   type('For how many people?', '12');
   type('For which day?', '2030-01-05');
+  // Once the menu is there, so the shop knows which cake it is
+  await screen.findByLabelText('Your name');
   type('Your name', 'Sara');
   type('Phone number', '70 123 456');
   type('Where should we bring it?', 'Main street 1');
@@ -304,22 +308,157 @@ test('a customer signs in on the way to an order and places it', async () => {
   expect(new URL(tell).searchParams.get('text')).toMatch(/order #7\.\nCake: Cortina\nOn the cake: Haidar/);
 });
 
-test('signed in, other things from the menu can be ordered too', async () => {
-  const server = shop({ signedIn: true, items: [menuItem(4, 'Croissant', 'CROISSANT')] });
+const shopItems = [
+  menuItem(1, 'Cortina', 'CAKE', { nameAr: 'كورتينا', priceCents: 3500 }),
+  menuItem(2, 'Your own cake', 'CAKE', { priceCents: 0 }),
+  menuItem(4, 'Croissant', 'CROISSANT', { nameAr: 'كرواسون', priceCents: 200 }),
+];
+const press = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
+
+test('several things go into the basket and out in one WhatsApp message', async () => {
+  shop({ items: shopItems });
+  const opened = vi.fn();
+  vi.stubGlobal('open', opened);
   open('/menu');
-  fireEvent.click(await screen.findByRole('link', { name: 'Order: Croissant' }));
-  expect(await screen.findByRole('heading', { level: 1, name: 'Croissant' })).toBeTruthy();
-  // Cake questions make no sense here
-  await vi.waitFor(() => expect(screen.queryByLabelText('For how many people?')).toBeNull());
-  type('How many?', '6');
+  fireEvent.click(await screen.findByRole('button', { name: 'Add to basket: Croissant' }));
+  press('One more: Croissant');
+  type('How many: Croissant', '12');
+  // Half typed is not zero
+  type('How many: Croissant', '');
+  expect(screen.getByRole('link', { name: 'See my basket 12 items, $24.00' })).toBeTruthy();
+
+  // With something in the basket a cake goes there too, and the day is asked once
+  fireEvent.click(screen.getByRole('link', { name: 'Order this cake: Cortina' }));
+  expect(screen.queryByLabelText('For which day?')).toBeNull();
+  await screen.findByRole('heading', { name: 'Cortina' });
+  type('Writing on the cake (optional)', 'Haidar');
+  type('For how many people?', '8');
+  press('Add to basket');
+  expect(await screen.findByRole('heading', { level: 1, name: 'Your basket' })).toBeTruthy();
+  expect(await screen.findByText('$59.00')).toBeTruthy();
+  expect(screen.queryByRole('link', { name: /See my basket/ })).toBeNull();
+
+  // Still there after closing the page
+  cleanup();
+  open('/basket');
+  fireEvent.click(await screen.findByRole('link', { name: 'Change: Cortina' }));
+  await screen.findByRole('heading', { name: 'Cortina' });
+  expect(screen.getByLabelText<HTMLInputElement>('For how many people?').value).toBe('8');
+  type('Writing on the cake (optional)', 'Hadi');
+  press('Save the changes');
+  await screen.findByText('$59.00');
+
   type('For which day?', '2030-01-05');
+  type('Anything else? (optional)', 'Call me first');
+  press('Send my order on WhatsApp');
+  const text = () => new URL(opened.mock.lastCall![0]).searchParams.get('text');
+  expect(text()).toBe(
+    'Hello! I would like to order:\n\nCake: Cortina\nOn the cake: Hadi\nPeople: 8\n\n12 × Croissant\n\n' +
+      'Needed: Saturday, January 5\nPickup or delivery: Pickup\nNote: Call me first',
+  );
+  press('العربية');
+  fireEvent.click(screen.getByRole('button', { name: 'أرسل طلبي عبر واتساب' }));
+  expect(text()).toMatch(/الكيك: كورتينا[^]*12 × كرواسون/);
+  press('English');
+
+  // The website cannot know whether the message was sent
+  press('Empty the basket');
+  expect(screen.getByText(/^It is empty again/)).toBeTruthy();
+});
+
+test('a basket is ordered on the website, with cakes of one kind counted together', async () => {
+  const server = shop({ signedIn: true, items: shopItems });
+  open('/order');
+  for (const name of ['Sara', 'Ali']) {
+    // The first cake could also be ordered alone, so it asks for the day
+    if (name === 'Sara') type('For which day?', '2030-01-05');
+    type('Writing on the cake (optional)', name);
+    type('For how many people?', '10');
+    press(/^Add to basket/);
+    await screen.findByRole('heading', { level: 1, name: 'Your basket' });
+    fireEvent.click(screen.getByRole('link', { name: 'Order a cake' }));
+  }
+  fireEvent.click(screen.getByRole('link', { name: 'Menu' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Add to basket: Croissant' }));
+  fireEvent.click(screen.getByRole('link', { name: /See my basket/ }));
+  // The day from the first cake is remembered
+  expect(screen.getByLabelText<HTMLInputElement>('For which day?').value).toBe('2030-01-05');
+  expect(await screen.findByText('Without what has a price on request.')).toBeTruthy();
   type('Your name', 'Sara');
   type('Phone number', '70 123 456');
-  fireEvent.click(screen.getByRole('button', { name: 'Order now' }));
+  server.fail = 'Down';
+  press('Order now');
+  await screen.findByRole('alert');
+  server.fail = '';
+  fireEvent.click(await screen.findByRole('button', { name: 'Order now' }));
   await screen.findByRole('heading', { name: 'Order #7 is with the shop' });
-  const { body } = server.sent.at(-1)!;
-  expect(body).toMatchObject({ lines: [{ itemId: 4, quantity: 6 }], receive: 'PICKUP', note: '' });
-  expect(body).not.toHaveProperty('address');
+  const [first, second] = server.sent.filter(({ path }) => path === 'POST orders').map(({ body }) => body);
+  expect(second.lines).toEqual([
+    { itemId: 2, quantity: 2 },
+    { itemId: 4, quantity: 1 },
+  ]);
+  const cake = (name: string) => `Cake: made to order\nOn the cake: ${name}\nColor: Raspberry\nPeople: 10`;
+  expect(second.note).toBe(`${cake('Sara')}\n\n${cake('Ali')}`);
+  expect(first.requestId).toBe(second.requestId);
+  cleanup();
+  open('/basket');
+  expect(screen.getByText(/^It is empty\./)).toBeTruthy();
+});
+
+test('an old or broken basket does no harm', async () => {
+  const line = (id: string, item: number, name: string, more = {}) => ({ id, item, name, quantity: 2, ...more });
+  const save = (basket: unknown) => localStorage.setItem('basket', JSON.stringify(basket));
+  shop({ items: shopItems });
+  const opened = vi.fn();
+  vi.stubGlobal('open', opened);
+  save({
+    // Item 1 is something else by now, and 9 is gone
+    lines: [
+      line('a', 1, 'Eclair'),
+      line('b', 9, 'Muffin'),
+      line('c', 4, 'Croissant', { priceCents: 150 }),
+      null,
+      { id: 'd' },
+    ],
+    delivery: { date: '2020-01-01', receive: 'balloon' },
+  });
+  open('/basket');
+  expect((await screen.findAllByText(/^No longer on the menu/)).length).toBe(2);
+  expect(screen.getByText('The price changed from $1.50 to $2.00 each.')).toBeTruthy();
+  // A day in the past is forgotten
+  expect(screen.getByLabelText<HTMLInputElement>('For which day?').value).toBe('');
+  type('For which day?', '2030-01-05');
+  press('Send my order on WhatsApp');
+  const text = new URL(opened.mock.lastCall![0]).searchParams.get('text');
+  expect(text).toMatch(/2 × Croissant/);
+  expect(text).not.toMatch(/Eclair|Muffin/);
+  press('Remove: Eclair');
+  expect(screen.queryByText('Eclair')).toBeNull();
+  cleanup();
+  for (const broken of [null, 5, { lines: 'x' }, []]) {
+    save(broken);
+    open('/basket');
+    expect(screen.getByText(/^It is empty/)).toBeTruthy();
+    cleanup();
+  }
+});
+
+test('a cake leaves the basket only after a question, and there is a limit', async () => {
+  shop({ items: shopItems });
+  const cake = (id: number) => ({ id: `c${id}`, item: 1, name: 'Cortina', quantity: 1, cake: { people: '8' } });
+  localStorage.setItem('basket', JSON.stringify({ lines: [1, 2, 3, 4, 5].map(cake), delivery: {} }));
+  open('/order?cake=Cortina');
+  expect(screen.getByText(/already has 5 cakes/)).toBeTruthy();
+  expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Add to basket' }).disabled).toBe(true);
+  fireEvent.click(screen.getByRole('link', { name: 'Back to the basket' }));
+  const ask = vi.fn(() => false);
+  vi.stubGlobal('confirm', ask);
+  const removes = () => screen.getAllByRole('button', { name: 'Remove: Cortina' });
+  fireEvent.click(removes()[0]);
+  expect(removes().length).toBe(5);
+  ask.mockReturnValue(true);
+  fireEvent.click(removes()[0]);
+  expect(removes().length).toBe(4);
 });
 
 test('a customer sees their orders, can cancel a new one, and signs out', async () => {
@@ -401,6 +540,9 @@ test('the static version shows the menu without a server, and no form or staff l
   expect(document.querySelectorAll('.menu img').length).toBe(7);
   expect(screen.queryByRole('link', { name: 'Staff sign-in' })).toBeNull();
   expect(screen.queryByRole('link', { name: 'Sign in' })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Add to basket: Croissant' }));
+  fireEvent.click(screen.getByRole('link', { name: /See my basket/ }));
+  expect(await screen.findByRole('button', { name: 'Send my order on WhatsApp' })).toBeTruthy();
   fireEvent.click(screen.getByRole('link', { name: 'Contact' }));
   expect(screen.queryByLabelText('Your message')).toBeNull();
   expect(fetched).not.toHaveBeenCalled();

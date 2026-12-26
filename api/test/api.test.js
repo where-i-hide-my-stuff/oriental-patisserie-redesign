@@ -608,7 +608,13 @@ test('orders keep delivery details, email both sides, and forget the person when
     const body = { ...delivery, requestId, lines: [{ itemId: item.id, quantity: 2 }], ...extra };
     return call('orders', { cookie: me.cookie, body, headers });
   };
-  for (const bad of [{ phone: 'call me' }, { address: '  ' }, { note: 'a\u0000b' }, { paymentMethod: 'CARD' }])
+  for (const bad of [
+    { phone: 'call me' },
+    { address: '  ' },
+    { note: 'a\u0000b' },
+    { note: 'x'.repeat(5001) },
+    { paymentMethod: 'CARD' },
+  ])
     assert.equal((await order(bad)).status, 400, JSON.stringify(bad));
   assert.equal((await order({ paymentMethod: 'TRANSFER' })).status, 400); // not offered
 
@@ -616,13 +622,13 @@ test('orders keep delivery details, email both sides, and forget the person when
   process.env.ORDER_EMAIL = 'shop@example.com';
   const info = await (await call('orders/payment-info', { cookie: me.cookie })).json();
   assert.equal(info.transferInstructions, 'Send to 00 000 000');
-  const extra = { paymentMethod: 'TRANSFER', paymentReference: 'T-1', note: ' Ring twice ' };
+  const extra = { paymentMethod: 'TRANSFER', paymentReference: 'T-1', note: ` Ring twice ${'x'.repeat(4900)}` };
   const sent = await order(extra, { 'Accept-Language': 'ar' });
   delete process.env.PAYMENT_TRANSFER_INSTRUCTIONS;
   delete process.env.ORDER_EMAIL;
   assert.equal(sent.status, 201);
   const saved = await sent.json();
-  assert.equal(saved.note, 'Ring twice');
+  assert.equal(saved.note, `Ring twice ${'x'.repeat(4900)}`);
   assert.equal(saved.paymentReference, 'T-1');
   // The customer's email is in their language, the shop's is not
   assert.match(mails.findLast((mail) => mail.to === me.email).text, /شكرًا.*\$3\.00/);

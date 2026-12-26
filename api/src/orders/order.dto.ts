@@ -92,8 +92,9 @@ export class OrderInput {
   @ApiPropertyOptional({ example: '2030-01-05' })
   neededOn?: string;
 
+  // Long enough for the details of every cake in a basket (maxCakes in web/src/basket.ts)
   @IsOptional()
-  @Text(0, 1000)
+  @Text(0, 5000)
   @ApiPropertyOptional()
   note?: string;
 }

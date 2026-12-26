@@ -5,10 +5,13 @@ import { DesignProvider, DesignSwitch } from './design';
 import { EmailLink, findEmailLink } from './EmailLink';
 import { useLanguage } from './language';
 import { Logo } from './Logo';
+import { money } from './money';
 import { About } from './pages/About';
 import { Home } from './pages/Home';
 import { Menu } from './pages/Menu';
 import { MyAccount } from './pages/MyAccount';
+import { Basket } from './pages/Basket';
+import { BasketProvider, useBasket } from './useBasket';
 import { Order } from './pages/Order';
 import { Link, useAddress } from './router';
 import { Texts } from './texts';
@@ -21,6 +24,7 @@ const pages: Record<string, { title: keyof Texts['titles']; show: (query: URLSea
   '/menu': { title: 'menu', show: (query) => <Menu key={String(query)} query={query} /> },
   '/order': { title: 'order', show: (query) => <Order key={String(query)} query={query} /> },
   '/about': { title: 'about', show: () => <About /> },
+  '/basket': { title: 'basket', show: () => <Basket /> },
   '/account': { title: 'account', show: (query) => <MyAccount query={query} /> },
 };
 
@@ -28,7 +32,9 @@ const pages: Record<string, { title: keyof Texts['titles']; show: (query: URLSea
 export const Site = () => (
   <DesignProvider>
     <AccountProvider>
-      <Pages />
+      <BasketProvider>
+        <Pages />
+      </BasketProvider>
     </AccountProvider>
   </DesignProvider>
 );
@@ -39,6 +45,9 @@ function Pages() {
   const path = pathname.replace(/(.)\/$/, '$1');
   const page = Object.hasOwn(pages, path) && (path !== '/account' || hasAccounts()) ? pages[path] : undefined;
   const { user } = useAccount();
+  const { lines } = useBasket();
+  const count = lines.reduce((sum, { quantity }) => sum + quantity, 0);
+  const total = lines.reduce((sum, { quantity, priceCents = 0 }) => sum + quantity * priceCents, 0);
   // A link from an email, until they go to another page
   const [link, setLink] = useState(findEmailLink);
   const main = useRef<HTMLElement>(null);
@@ -117,6 +126,23 @@ function Pages() {
           </div>
         )}
       </main>
+      {/* Follows along at the bottom of the screen, with its own place above the footer */}
+      <div className="basket-bar" role="status">
+        {count > 0 && path !== '/basket' && path !== '/order' && (
+          <Link to="/basket">
+            <span>{t.basket.see}</span>{' '}
+            <span>
+              {t.basket.count(count)}
+              {total > 0 && (
+                <>
+                  {language === 'ar' ? '، ' : ', '}
+                  <bdi>{money(total)}</bdi>
+                </>
+              )}
+            </span>
+          </Link>
+        )}
+      </div>
       <footer className="bottom">
         {/* The contact page already shows this */}
         {path !== '/about' && (
