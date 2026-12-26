@@ -1,0 +1,75 @@
+[
+  {
+    "name": "Chocolate almond cake",
+    "nameAr": "كيك شوكولا باللوز",
+    "description": "Chocolate glaze, almonds, chocolate curls and a strawberry.",
+    "descriptionAr": "غلاف شوكولا مع لوز ولفائف شوكولا وحبة فراولة.",
+    "category": "CAKE",
+    "dollars": 28,
+    "photo": "chocolate-cake.jpg"
+  },
+  {
+    "name": "Cortina",
+    "nameAr": "كورتينا",
+    "description": "Chocolate cake with strawberries and chopped nuts.",
+    "descriptionAr": "كيك شوكولا مع فراولة ومكسّرات مجروشة.",
+    "category": "CAKE",
+    "dollars": 35,
+    "photo": "cortina.jpg"
+  },
+  {
+    "name": "Chocolate roll",
+    "nameAr": "رول شوكولا",
+    "description": "Rolled sponge cake with cream, covered in chocolate.",
+    "descriptionAr": "كيك إسفنجي ملفوف بالكريما ومغطى بالشوكولا.",
+    "category": "CAKE",
+    "dollars": 22,
+    "photo": "chocolate-roll.jpg"
+  },
+  {
+    "name": "Almond roll",
+    "nameAr": "رول باللوز",
+    "description": "Rolled sponge cake with cream and almonds.",
+    "descriptionAr": "كيك إسفنجي ملفوف بالكريما واللوز.",
+    "category": "CAKE",
+    "dollars": 20,
+    "photo": "almond-roll.jpg"
+  },
+  {
+    "name": "Your own cake",
+    "nameAr": "كيك حسب طلبك",
+    "description": "Tell us the name, the color and the look you want.",
+    "descriptionAr": "أخبرنا بالاسم واللون والشكل الذي تريده.",
+    "category": "CAKE",
+    "dollars": 0
+  },
+  {
+    "name": "Croissant",
+    "nameAr": "كرواسون",
+    "category": "CROISSANT",
+    "dollars": 2,
+    "photo": "croissant.jpg"
+  },
+  {
+    "name": "Croissant with black seeds",
+    "nameAr": "كرواسون بالحبوب السوداء",
+    "category": "CROISSANT",
+    "dollars": 2.5,
+    "photo": "black-seed-croissant.jpg"
+  },
+  {
+    "name": "Croissant tray",
+    "nameAr": "صينية كرواسون",
+    "description": "12 croissants to share.",
+    "descriptionAr": "12 كرواسون للمشاركة.",
+    "category": "CROISSANT",
+    "dollars": 20,
+    "photo": "croissant-tray.jpg"
+  },
+  {
+    "name": "Petit four",
+    "nameAr": "بيتي فور",
+    "category": "PETIT_FOUR",
+    "dollars": 15
+  }
+]

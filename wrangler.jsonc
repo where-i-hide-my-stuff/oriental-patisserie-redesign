@@ -1,0 +1,6 @@
+// Cloudflare: serves the static version. Pages like /menu are made in the browser, so they all get index.html
+{
+  "name": "oriental-patisserie",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./web/dist", "not_found_handling": "single-page-application" },
+}

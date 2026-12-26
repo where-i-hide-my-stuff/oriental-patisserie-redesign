@@ -1,0 +1,158 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  STAFF
+  CUSTOMER
+}
+
+enum ItemCategory {
+  CAKE
+  CROISSANT
+  PETIT_FOUR
+  OTHER
+}
+
+model Item {
+  orderLines OrderLine[]
+  image      ItemImage?
+  id         Int      @id @default(autoincrement())
+  name       String
+  nameAr        String?
+  description   String?
+  descriptionAr String?
+  category   ItemCategory @default(CAKE)
+  // 0 means the price is given on request, as for custom cakes
+  priceCents BigInt
+  version    Int      @default(0)
+  createdAt  DateTime @default(now())
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  role      Role     @default(CUSTOMER)
+  tokenVersion Int @default(0)
+  disabled Boolean @default(false)
+  emailVerified Boolean @default(false)
+  totpSecret String?
+  totpEnabled Boolean @default(false)
+  failedLogins Int @default(0)
+  lockedUntil DateTime?
+  totpLastStep Int @default(0)
+  backupCodes String[] @default([])
+  tokens AuthToken[]
+  orders Order[]
+  createdAt DateTime @default(now())
+}
+
+enum TokenType {
+  VERIFY_EMAIL
+  RESET_PASSWORD
+  CHANGE_EMAIL
+}
+
+// One-time links sent by email. Only the hash of each token is stored.
+model AuthToken {
+  id        Int       @id @default(autoincrement())
+  userId    Int
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      TokenType
+  tokenHash String    @unique
+  newEmail  String?
+  expiresAt DateTime
+
+  @@index([userId])
+}
+
+enum OrderStatus {
+  NEW
+  PAID
+  CANCELLED
+}
+
+model Order {
+  id         Int         @id @default(autoincrement())
+  userId     Int
+  user       User        @relation(fields: [userId], references: [id])
+  status     OrderStatus @default(NEW)
+  totalCents BigInt
+  // Sent by the client, so a repeated request cannot create a second order
+  requestId  String?
+  paymentMethod    PaymentMethod @default(CASH)
+  paymentReference String?
+  customerName     String?
+  phone            String?
+  address          String?
+  note             String?
+  createdAt  DateTime    @default(now())
+  lines      OrderLine[]
+
+  @@unique([userId, requestId])
+  @@index([userId])
+}
+
+model OrderLine {
+  id         Int    @id @default(autoincrement())
+  orderId    Int
+  order      Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  itemId     Int?
+  item       Item?  @relation(fields: [itemId], references: [id], onDelete: SetNull)
+  // Copied from the item, so old orders do not change when the item does
+  name       String
+  priceCents BigInt
+  quantity   Int
+
+  @@index([orderId])
+}
+
+// Who did what. No relation to User, so entries stay when an account is removed.
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  action    String
+  actorId   Int
+  targetId  Int
+  createdAt DateTime @default(now())
+}
+
+// Emails waiting to be sent, so a restart does not lose them. The text is encrypted.
+model Email {
+  id        Int      @id @default(autoincrement())
+  to        String
+  subject   String
+  text      String
+  attempts  Int      @default(0)
+  nextTryAt DateTime @default(now())
+  createdAt DateTime @default(now())
+
+  @@index([nextTryAt])
+}
+
+enum PaymentMethod {
+  CASH
+  TRANSFER
+}
+
+// Kept in the database, so pictures are part of every backup and work on any host
+model ItemImage {
+  itemId    Int      @id
+  item      Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  type      String
+  data      Bytes
+  updatedAt DateTime @updatedAt
+}
+
+model ContactMessage {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String
+  message   String
+  createdAt DateTime @default(now())
+}

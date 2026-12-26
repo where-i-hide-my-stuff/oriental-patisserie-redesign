@@ -1,0 +1,113 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:17
+        env:
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: app
+          POSTGRES_DB: app
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U app" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://app:app@localhost:5432/app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run build:static
+      - run: npm run build
+      - run: npm test
+      - name: Migrations match the schema
+        working-directory: api
+        run: |
+          npx prisma migrate deploy
+          npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code
+      - run: npm audit --audit-level=high
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker build -t app .
+      - name: Container starts and serves the site
+        run: |
+          docker run -d --name db --network host -e POSTGRES_PASSWORD=app postgres:17
+          timeout 60 sh -c 'until docker exec db pg_isready -h 127.0.0.1 -U postgres; do sleep 2; done'
+          docker run -d --name app --network host \
+            -e DATABASE_URL=postgresql://postgres:app@localhost:5432/postgres \
+            -e JWT_SECRET=ci-only-secret-0123456789abcdefghij \
+            -e APP_ORIGIN=http://localhost:3000 app
+          timeout 90 sh -c 'until curl -fs http://localhost:3000/api/v1/health; do sleep 2; done' || { docker logs app; exit 1; }
+          curl -fs -H 'Accept: text/html' http://localhost:3000/ | grep -q 'id="root"'
+
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Back up and restore the database
+        run: |
+          docker compose up -d
+          timeout 60 sh -c 'until docker compose exec -T db pg_isready -h 127.0.0.1 -U app; do sleep 2; done'
+          sql() { docker compose exec -T db psql -U app -d app -tAc "$1"; }
+          sql "create table proof (n int); insert into proof values (1)"
+          npm run db:backup
+          sql "delete from proof"
+          npm run db:restore -- backups/*.dump --yes
+          test "$(sql 'select count(*) from proof')" = 1
+
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Look for secrets in the code and its history
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact
+      - name: Look for risky code
+        run: docker run --rm -v "$PWD:/src" semgrep/semgrep:1.180.0 semgrep scan --config p/default --error --metrics=off
+
+  # Only for main, and only when every check above passed
+  staging:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [check, docker, backup, scan]
+    runs-on: ubuntu-latest
+    environment: staging
+    concurrency: staging
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Publish the image
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # On failure, show the reason on the run's summary page
+          exec > >(tee /tmp/publish.log) 2>&1
+          trap 'echo "::error::$(tail -n 3 /tmp/publish.log | tr "\n" " ")"' ERR
+          # Image names are lowercase and cannot end in - _ or .
+          image="ghcr.io/$(echo "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]' | sed 's/[-_.]*$//')"
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker build -t "$image:$GITHUB_SHA" -t "$image:staging" .
+          docker push "$image:$GITHUB_SHA"
+          docker push "$image:staging"
+      - name: Tell the staging host to update
+        env:
+          HOOK: ${{ secrets.STAGING_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "::notice::No STAGING_DEPLOY_HOOK yet: image published, nothing deployed"; exit 0; fi
+          curl -fsS -X POST "$HOOK" > /dev/null

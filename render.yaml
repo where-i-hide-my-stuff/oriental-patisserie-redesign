@@ -1,0 +1,36 @@
+# Free test of the full website on Render: New, Blueprint, choose this repository.
+# Render's free database is deleted after about a month, so this is not for the real shop
+databases:
+  - name: oriental-test-db
+    plan: free
+    region: frankfurt
+    postgresMajorVersion: '17'
+    ipAllowList: [] # only the website can reach it
+
+services:
+  - type: web
+    name: oriental-test
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /api/v1/health
+    dockerCommand: sh scripts/render-test.sh
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase: { name: oriental-test-db, property: connectionString }
+      - key: JWT_SECRET
+        generateValue: true
+      - key: TOTP_KEY
+        generateValue: true
+      # Render asks for these two. The password needs 12 characters or more
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: TRUST_PROXY
+        value: '1'
+      - key: HIDE_FROM_SEARCH
+        value: 'true'
+      # Only for the test. Remove this line for the real shop, so admins need two-factor login
+      - key: REQUIRE_ADMIN_2FA
+        value: 'false'

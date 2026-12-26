@@ -1,0 +1,29 @@
+// Everything about the shop, in one place. Colors are in styles.css, page texts in texts.ts.
+// null means the shop has not confirmed it yet: the website then shows a marked placeholder.
+type Both = { en: string; ar: string };
+
+export const brand = {
+  name: 'Oriental Pâtisserie',
+  currency: 'USD', // Also set CURRENCY in the server settings
+  since: 1992,
+  instagram: 'https://www.instagram.com/oriental.patisserie/',
+  // Accounts and ordering on the website itself. Off: customers order on WhatsApp
+  onlineOrders: false,
+
+  // Digits only, with the country code: '9613123456'
+  // TEMPORARY: a number for testing, not the shop's. Replace it before customers use the website
+  whatsapp: '96170769793' as string | null,
+  // As people should read it: '+961 3 123 456'
+  phone: null as string | null,
+  address: null as Both | null,
+  hours: null as Both | null,
+  delivery: null as Both | null,
+  // true once the shop has checked every name, price and ingredient at /staff
+  menuConfirmed: false,
+  // How many days before the shop needs an order
+  daysAhead: null as number | null,
+};
+
+export const isDraft =
+  !brand.menuConfirmed ||
+  [brand.whatsapp, brand.phone, brand.address, brand.hours, brand.delivery, brand.daysAhead].includes(null);

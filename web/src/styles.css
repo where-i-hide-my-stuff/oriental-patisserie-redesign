@@ -1,0 +1,63 @@
+/* Colors, fonts and spacing for the whole website. The gold comes from the shop's logo */
+@font-face {
+  font-family: 'El Messiri';
+  src: url('./fonts/el-messiri-latin-wght-normal.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'El Messiri';
+  src: url('./fonts/el-messiri-arabic-wght-normal.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+  font-family: 'Readex Pro';
+  src: url('./fonts/readex-pro-latin-wght-normal.woff2') format('woff2');
+  font-weight: 160 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Readex Pro';
+  src: url('./fonts/readex-pro-arabic-wght-normal.woff2') format('woff2');
+  font-weight: 160 700;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+}
+
+:root {
+  color-scheme: light dark;
+  --display: 'El Messiri', 'Trebuchet MS', sans-serif;
+  --font: 'Readex Pro', system-ui, sans-serif;
+
+  --gold: #936901;
+  --on-gold: #fff;
+  --page: light-dark(#fff, #1d120d);
+  --text: light-dark(#2e1a12, #f8ece3);
+  --quiet: light-dark(#6a5246, #cdb7a9);
+  --line: light-dark(#d9c9be, #56423a);
+  --field: light-dark(#fff, #2a1c16);
+  --brand: light-dark(#7d5900, #e9bf55);
+  --on-brand: light-dark(#fff, #2e1a12);
+  --tint: light-dark(#f8efd8, #33231b);
+  --surface: light-dark(#f7f0ea, #2a1c16);
+  --error: light-dark(#a51d32, #ffa3ae);
+
+  --butter: #f5cf62;
+  --ink: #2e1a12;
+
+  --radius: 0.5rem;
+  --space: 1rem;
+  background: var(--page);
+  color: var(--text);
+  font-family: var(--font);
+  line-height: 1.6;
+}
+body {
+  margin: 0;
+}
+:focus-visible {
+  outline: 3px solid var(--focus, var(--brand));
+  outline-offset: 3px;
+}
