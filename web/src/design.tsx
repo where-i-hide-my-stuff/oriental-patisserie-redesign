@@ -1,8 +1,7 @@
 import { createContext, ReactNode, useContext, useLayoutEffect, useState } from 'react';
-import { flushSync } from 'react-dom';
 import { useLanguage } from './language';
 
-// Two designs to compare. Once one is chosen: delete this file, the other home page and its colors in styles.css
+// Two designs, and visitors choose. To keep only one: delete this file, the other home page and its colors in styles.css
 export const designs = ['chocolate', 'box'] as const;
 export type Design = (typeof designs)[number];
 
@@ -22,16 +21,6 @@ function firstDesign(): Design {
   return 'chocolate';
 }
 
-// The part of the page in the middle of the screen, so the other design opens at the same part
-function partInView() {
-  const parts = [...document.querySelectorAll<HTMLElement>('[data-part]')];
-  const middle = innerHeight / 2;
-  return parts.find((part) => {
-    const { top, bottom } = part.getBoundingClientRect();
-    return top <= middle && bottom > middle;
-  })?.dataset.part;
-}
-
 const Context = createContext<{ design: Design; setDesign: (next: Design) => void }>({
   design: 'chocolate',
   setDesign: () => {},
@@ -49,9 +38,7 @@ export function DesignProvider({ children }: { children: ReactNode }) {
   }, [design]);
 
   function choose(next: Design) {
-    const part = scrollY > 0 ? partInView() : undefined;
-    flushSync(() => setDesign(next));
-    if (part) document.querySelector(`[data-part="${part}"]`)?.scrollIntoView({ block: 'start' });
+    setDesign(next);
     try {
       localStorage.setItem(saved, next);
     } catch {
@@ -64,23 +51,19 @@ export function DesignProvider({ children }: { children: ReactNode }) {
 
 export const useDesign = () => useContext(Context);
 
-// Always in view, to compare the same part of a page in both designs
+// In the strip at the top, so it never covers anything
 export function DesignSwitch() {
   const { design, setDesign } = useDesign();
   const { t } = useLanguage();
   return (
-    <div
-      role="group"
-      aria-label={t.design.label}
-      className="fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-10 mx-auto flex w-max rounded-full bg-white p-1 text-ink shadow-[0_0.5rem_1.5rem_rgb(34_16_10/0.4)]"
-    >
+    <div role="group" aria-label={t.design.label} className="ms-auto flex shrink-0 rounded-full bg-white text-ink">
       {designs.map((name) => (
         <button
           key={name}
           type="button"
           aria-pressed={design === name}
           onClick={() => setDesign(name)}
-          className="min-h-11 cursor-pointer rounded-full border-0 bg-transparent px-4 font-[inherit] text-base text-inherit outline-ink aria-pressed:bg-ink aria-pressed:font-semibold aria-pressed:text-white"
+          className="min-h-11 cursor-pointer rounded-full border-0 bg-transparent px-3 font-[inherit] text-sm text-inherit outline-ink aria-pressed:bg-ink aria-pressed:font-semibold aria-pressed:text-white"
         >
           {t.design[name]}
         </button>

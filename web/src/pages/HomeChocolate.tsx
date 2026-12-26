@@ -16,10 +16,7 @@ export function HomeChocolate({ t, cakes, words, setWords }: HomeProps) {
   return (
     <>
       {/* The upper half of the photo is empty cloth: the headline stands there, and the cake below it */}
-      <section
-        data-part="offer"
-        className="relative isolate flex min-h-[42rem] flex-col md:min-h-[55rem] gap-6 overflow-hidden px-(--side) pt-4 pb-6 lg:min-h-[44rem] lg:justify-center"
-      >
+      <section className="relative isolate flex min-h-[42rem] flex-col md:min-h-[55rem] gap-6 overflow-hidden px-(--side) pt-4 pb-6 lg:min-h-[44rem] lg:justify-center">
         <div className="absolute inset-0 top-28 -z-1 lg:start-[38%] lg:top-0">
           <img
             src={cake}
@@ -47,7 +44,7 @@ export function HomeChocolate({ t, cakes, words, setWords }: HomeProps) {
       </section>
 
       {/* The counter: every cake stands on one gold edge, with its price in front */}
-      <section data-part="cakes" aria-labelledby="cakes" className="px-(--side) py-16 lg:py-24">
+      <section aria-labelledby="cakes" className="px-(--side) py-16 lg:py-24">
         <h2 id="cakes" className="text-3xl lg:text-5xl">
           {t.home.makeHeading}
         </h2>
@@ -78,7 +75,7 @@ export function HomeChocolate({ t, cakes, words, setWords }: HomeProps) {
         </Link>
       </section>
 
-      <section data-part="words" aria-labelledby="words" className="bg-tint px-(--side) py-16 lg:py-24">
+      <section aria-labelledby="words" className="bg-tint px-(--side) py-16 lg:py-24">
         <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
           <div className="mx-auto w-full max-w-md">
             <CakeTop name={words || t.home.onCake} label={`${t.order.name}: ${words || t.home.onCake}`} />
@@ -92,7 +89,7 @@ export function HomeChocolate({ t, cakes, words, setWords }: HomeProps) {
         </div>
       </section>
 
-      <section data-part="more" aria-label={t.home.moreLabel} className="grid lg:grid-cols-[2fr_1fr]">
+      <section aria-label={t.home.moreLabel} className="grid lg:grid-cols-[2fr_1fr]">
         <Link
           to="/menu?group=CROISSANT"
           className="go relative flex min-h-96 items-end overflow-hidden px-(--side) pb-8 text-white no-underline lg:min-h-[32rem]"
@@ -119,7 +116,7 @@ export function HomeChocolate({ t, cakes, words, setWords }: HomeProps) {
         </Link>
       </section>
 
-      <section data-part="steps" aria-labelledby="steps" className="px-(--side) py-16 lg:py-24">
+      <section aria-labelledby="steps" className="px-(--side) py-16 lg:py-24">
         <h2 id="steps" className="text-3xl lg:text-5xl">
           {t.home.stepsHeading}
         </h2>
@@ -135,7 +132,6 @@ export function HomeChocolate({ t, cakes, words, setWords }: HomeProps) {
       </section>
 
       <section
-        data-part="kitchen"
         aria-labelledby="kitchen"
         className="relative overflow-hidden bg-[#0a0906] text-white lg:flex lg:min-h-[40rem] lg:items-center"
       >

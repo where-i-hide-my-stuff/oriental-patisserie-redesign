@@ -14,7 +14,7 @@ import type { HomeProps } from './Home';
 export function HomeBox({ t, cakes, words, setWords }: HomeProps) {
   return (
     <>
-      <section data-part="offer" className="overflow-hidden pb-16 lg:pb-24">
+      <section className="overflow-hidden pb-16 lg:pb-24">
         <div className="grid justify-items-center gap-4 px-(--side) pt-6 text-center lg:pt-10">
           <h1 className="max-w-3xl text-4xl sm:text-5xl lg:text-6xl">{t.home.heading}</h1>
           <p className="max-w-lg text-lg text-quiet lg:text-xl">{t.home.intro}</p>
@@ -44,11 +44,7 @@ export function HomeBox({ t, cakes, words, setWords }: HomeProps) {
         </div>
       </section>
 
-      <section
-        data-part="cakes"
-        aria-labelledby="cakes"
-        className="relative isolate overflow-hidden bg-tint px-(--side) py-16 lg:py-24"
-      >
+      <section aria-labelledby="cakes" className="relative isolate overflow-hidden bg-tint px-(--side) py-16 lg:py-24">
         <PaperPrint className="absolute inset-0 -z-1 size-full opacity-35" />
         <div className="grid justify-items-center gap-2 text-center">
           <h2 id="cakes" className="text-4xl lg:text-5xl">
@@ -98,7 +94,7 @@ export function HomeBox({ t, cakes, words, setWords }: HomeProps) {
         </div>
       </section>
 
-      <section data-part="words" aria-labelledby="words" className="px-(--side) py-16 lg:py-24">
+      <section aria-labelledby="words" className="px-(--side) py-16 lg:py-24">
         <div className="mx-auto grid max-w-5xl items-center gap-8 lg:grid-cols-2 lg:gap-16">
           <h2 id="words" className="text-center text-4xl lg:col-span-2 lg:text-5xl">
             {t.home.howHeading}
@@ -110,11 +106,7 @@ export function HomeBox({ t, cakes, words, setWords }: HomeProps) {
         </div>
       </section>
 
-      <section
-        data-part="more"
-        aria-label={t.home.moreLabel}
-        className="grid gap-4 px-(--side) lg:grid-cols-2 lg:gap-8"
-      >
+      <section aria-label={t.home.moreLabel} className="grid gap-4 px-(--side) lg:grid-cols-2 lg:gap-8">
         <Link
           to="/menu?group=CROISSANT"
           className="go grid content-start justify-items-center gap-1 text-center no-underline"
@@ -144,11 +136,7 @@ export function HomeBox({ t, cakes, words, setWords }: HomeProps) {
         </Link>
       </section>
 
-      <section
-        data-part="steps"
-        aria-labelledby="steps"
-        className="overflow-hidden px-(--side) py-16 text-center lg:py-24"
-      >
+      <section aria-labelledby="steps" className="overflow-hidden px-(--side) py-16 text-center lg:py-24">
         <h2 id="steps" className="text-4xl lg:text-5xl">
           {t.home.stepsHeading}
         </h2>
@@ -169,7 +157,7 @@ export function HomeBox({ t, cakes, words, setWords }: HomeProps) {
         <p className="mx-auto! mt-8! text-lg text-quiet">{t.home.noAccount}</p>
       </section>
 
-      <section data-part="kitchen" aria-labelledby="kitchen" className="grid bg-tint lg:grid-cols-2">
+      <section aria-labelledby="kitchen" className="grid bg-tint lg:grid-cols-2">
         <img
           src={kitchen}
           alt={t.home.kitchenPhoto}

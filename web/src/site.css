@@ -86,12 +86,19 @@
     }
 
     /* Marks what the shop still has to confirm */
+    .strip {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.35rem var(--side);
+      background: var(--tint);
+    }
     .draft {
-      max-width: none;
-      padding: 0.5rem var(--side);
+      --focus: var(--ink);
       background: var(--butter);
       color: var(--ink);
       font-size: 0.95rem;
+      line-height: 1.35;
     }
     .todo {
       padding: 0.1rem 0.4rem;
@@ -541,6 +548,11 @@
     .about .visit {
       padding: clamp(1.5rem, 4vw, 2.5rem);
       border-radius: var(--radius);
+    }
+    /* Without a server there is no contact form next to it */
+    .about .visit:only-child {
+      grid-column: 1 / -1;
+      width: 100%;
     }
     .bottom .visit .wrap {
       padding-block: clamp(2.5rem, 6vw, 4rem);

@@ -47,9 +47,9 @@ export function Menu({ query }: { query: URLSearchParams }) {
           </div>
         ) : (
           <>
-            {!brand.menuConfirmed && <p className="todo-note">{t.menu.sample}</p>}
+            {!brand.menuConfirmed && <p className="todo-note box:justify-self-center">{t.menu.sample}</p>}
             {used.length > 1 && (
-              <fieldset className="choices tabs">
+              <fieldset className="choices tabs box:justify-self-center box:justify-center">
                 <legend className="hidden">{t.menu.filter}</legend>
                 {(['ALL', ...used] as const).map((group) => (
                   <label key={group}>
@@ -61,7 +61,9 @@ export function Menu({ query }: { query: URLSearchParams }) {
             )}
             {groups.map((group) => (
               <section key={group} aria-labelledby={group}>
-                <h2 id={group}>{t.menu.groups[group]}</h2>
+                <h2 id={group} className="box:text-center">
+                  {t.menu.groups[group]}
+                </h2>
                 <ul className="menu">
                   {items
                     .filter((item) => item.category === group)

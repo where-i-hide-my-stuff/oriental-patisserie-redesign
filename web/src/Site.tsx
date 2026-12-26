@@ -69,7 +69,10 @@ function Pages() {
       <a className="skip" href="#content">
         {t.skip}
       </a>
-      {isDraft && <p className="draft">{t.draft}</p>}
+      <div className={isDraft ? 'strip draft' : 'strip'}>
+        {isDraft && <p>{t.draft}</p>}
+        <DesignSwitch />
+      </div>
       <header className="top box:relative box:flex-col box:items-center">
         <Link to="/" className="brand box:me-0 box:justify-items-center">
           <Logo label={brand.name} />
@@ -124,12 +127,11 @@ function Pages() {
             </div>
           </section>
         )}
-        <div className="wrap last pb-24!">
+        <div className="wrap last">
           <span>{brand.name}</span>
           {import.meta.env.MODE !== 'static' && <a href="/staff">{t.footer.staff}</a>}
         </div>
       </footer>
-      <DesignSwitch />
     </div>
   );
 }

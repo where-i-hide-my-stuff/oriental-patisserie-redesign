@@ -2,10 +2,11 @@
 
 **This is the redesign copy.** The site in use is in `oriental-patisserie`. Fixes there do not arrive here by themselves.
 
-**Two designs to compare:** the button at the bottom changes between Chocolate and Gift box, and `?design=box` in the
-address opens one directly. Home pages: `web/src/pages/HomeChocolate.tsx` and `HomeBox.tsx`. Colors and fonts of each:
-`web/src/styles.css`. After choosing, delete the other home page, its colors and fonts, and `web/src/design.tsx`. New
-parts use Tailwind; the menu, order and contact pages still use `web/src/site.css` until a design is chosen.
+**Two designs:** the button in the strip at the top changes between Chocolate and Gift box, and `?design=box` in the
+address opens one directly. Chocolate opens first; the browser remembers another choice. Home pages: `web/src/pages/HomeChocolate.tsx` and `HomeBox.tsx`. Colors and fonts of each:
+`web/src/styles.css`. To keep only one, delete the
+other home page, its colors and fonts, and `web/src/design.tsx`. The menu, order and contact pages are shared: they
+take the colors, fonts and page top of the design, and use `web/src/site.css`.
 
 Website of a pastry shop in Tyre, Lebanon, in Arabic and English. Visitors see the menu, describe a cake
 and send the order on WhatsApp. With an account they can also order on the website and follow their orders at
