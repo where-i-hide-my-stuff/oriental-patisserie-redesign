@@ -709,3 +709,20 @@ test('the home page answers the doubts, and the legal pages say what is still op
   open('/privacy');
   expect(screen.queryByRole('heading', { name: 'Your account and orders' })).toBeNull();
 });
+
+test('the name and color of the cake on the home page go along to the order', async () => {
+  vi.stubGlobal('fetch', async () => json({ items: [], hasMore: false }));
+  vi.stubGlobal('matchMedia', () => ({ matches: true }));
+  open('/');
+  fireEvent.change(screen.getByLabelText('What should we write on it?'), { target: { value: 'Sara' } });
+  fireEvent.click(screen.getByRole('radio', { name: 'Sky blue' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Order this cake' }));
+  expect(location.search).toBe('?name=Sara&color=sky');
+  expect((screen.getByLabelText('Writing on the cake (optional)') as HTMLInputElement).value).toBe('Sara');
+  expect((screen.getByRole('radio', { name: 'Sky blue' }) as HTMLInputElement).checked).toBe(true);
+  cleanup();
+
+  // Not one of our colors
+  open('/order?color=toString');
+  expect((screen.getByRole('radio', { name: 'Raspberry' }) as HTMLInputElement).checked).toBe(true);
+});

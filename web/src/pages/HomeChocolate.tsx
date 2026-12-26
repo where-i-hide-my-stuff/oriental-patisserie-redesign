@@ -2,6 +2,7 @@ import { Arrow, CakeTop } from '../art';
 import { brand } from '../brand';
 import { picture } from '../item';
 import { Logo } from '../Logo';
+import { Cake3d } from '../Cake3d';
 import { Christmas } from '../Christmas';
 import { Clip } from '../Clip';
 import { Doubts } from '../Doubts';
@@ -12,7 +13,8 @@ import { WordsForm } from '../WordsForm';
 import type { HomeProps } from './Home';
 
 // Design 1, chocolate counter. The idea: the shop's own chocolate plaque, gold on brown, returns on every part
-export function HomeChocolate({ t, cakes, words, setWords }: HomeProps) {
+export function HomeChocolate({ t, cakes, words, setWords, color, setColor }: HomeProps) {
+  const label = `${t.order.name}: ${words || t.home.onCake}`;
   return (
     <>
       {/* The upper half of the photo is empty cloth: the headline stands there, and the cake below it */}
@@ -74,7 +76,10 @@ export function HomeChocolate({ t, cakes, words, setWords }: HomeProps) {
             </li>
           ))}
         </ul>
-        <Link to="/menu" className="button outline mt-12 border-brand! text-brand!">
+        <Link
+          to="/menu"
+          className="button outline mt-12 border-brand! text-brand! hover:bg-brand! hover:text-on-brand!"
+        >
           {t.home.menu}
         </Link>
       </section>
@@ -84,13 +89,15 @@ export function HomeChocolate({ t, cakes, words, setWords }: HomeProps) {
       <section aria-labelledby="words" className="bg-tint px-(--side) py-16 lg:py-24">
         <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
           <div className="mx-auto w-full max-w-md">
-            <CakeTop name={words || t.home.onCake} label={`${t.order.name}: ${words || t.home.onCake}`} />
+            <Cake3d name={words || t.home.onCake} color={color} label={label} boxed={false}>
+              <CakeTop name={words || t.home.onCake} color={color} label={label} />
+            </Cake3d>
           </div>
           <div className="grid max-w-lg gap-6">
             <h2 id="words" className="text-3xl lg:text-5xl">
               {t.home.howHeading}
             </h2>
-            <WordsForm words={words} setWords={setWords} />
+            <WordsForm words={words} setWords={setWords} color={color} setColor={setColor} />
           </div>
         </div>
       </section>

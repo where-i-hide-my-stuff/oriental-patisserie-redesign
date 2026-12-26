@@ -5,7 +5,7 @@ import { useAccount } from './useAccount';
 type Connection = { saveData?: boolean; effectiveType?: string };
 
 // Less motion, a data saver or a slow connection: then only the picture, and a button for the video
-function quiet() {
+export function quiet() {
   const { connection } = navigator as Navigator & { connection?: Connection };
   return (
     !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ||

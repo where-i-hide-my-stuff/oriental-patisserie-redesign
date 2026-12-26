@@ -1,6 +1,7 @@
 import { FormEvent, useState } from 'react';
-import { CakeBox, CakeColor } from '../art';
+import { CakeBox } from '../art';
 import { basketText, CakeDetails, Line, maxCakes, needsForm } from '../basket';
+import { cakeColors, ColorChoice } from '../ColorChoice';
 import { Checkout } from '../Checkout';
 import { picture } from '../item';
 import { useLanguage } from '../language';
@@ -15,8 +16,6 @@ import { go, Link } from '../router';
 import { useAccount } from '../useAccount';
 import { useBasket } from '../useBasket';
 import { useMenu } from '../useMenu';
-
-const colors: CakeColor[] = ['raspberry', 'butter', 'pistachio', 'sky', 'cocoa'];
 
 // One cake with its details: ordered right away, or put into the basket with other things
 export function Order({ query }: { query: URLSearchParams }) {
@@ -37,8 +36,12 @@ export function Order({ query }: { query: URLSearchParams }) {
   const draftOf = asked ?? '';
   const [cake, setCake] = useState<CakeDetails>(() => {
     const words = query.get('name')?.slice(0, 40);
+    const color = cakeColors.find((one) => one === query.get('color'));
     const typed = basket.draft?.of === draftOf ? basket.draft.cake : {};
-    return { color: 'raspberry', ...(old ? old.cake : { ...typed, ...(words && { name: words }) }) };
+    return {
+      color: 'raspberry',
+      ...(old ? old.cake : { ...typed, ...(words && { name: words }), ...(color && { color }) }),
+    };
   });
   function change(more: CakeDetails) {
     setCake({ ...cake, ...more });
@@ -84,20 +87,7 @@ export function Order({ query }: { query: URLSearchParams }) {
         </p>
       )}
       <Field label={optional(t.order.name)} {...field('name')} maxLength={40} autoComplete="off" />
-      {custom && (
-        <fieldset className="choices swatches">
-          <legend>{t.order.color}</legend>
-          {colors.map((color) => (
-            <label key={color}>
-              <input type="radio" name="color" checked={cake.color === color} onChange={() => change({ color })} />
-              <span>
-                <i className={`dot cake-${color}`} />
-                {t.order.colors[color]}
-              </span>
-            </label>
-          ))}
-        </fieldset>
-      )}
+      {custom && <ColorChoice color={cake.color} onChange={(color) => change({ color })} />}
       <Field
         label={t.order.people}
         wrong={t.form.people}

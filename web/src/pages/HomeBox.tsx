@@ -2,6 +2,7 @@ import { Arrow, Bow, CakeBox, PaperPrint } from '../art';
 import { brand } from '../brand';
 import { picture } from '../item';
 import { Logo } from '../Logo';
+import { Cake3d } from '../Cake3d';
 import { Christmas } from '../Christmas';
 import { Clip } from '../Clip';
 import { Doubts } from '../Doubts';
@@ -12,7 +13,8 @@ import { WordsForm } from '../WordsForm';
 import type { HomeProps } from './Home';
 
 // Design 2, gift box. The idea: a gold satin ribbon and white paper, as if every part of the page is wrapped
-export function HomeBox({ t, cakes, words, setWords }: HomeProps) {
+export function HomeBox({ t, cakes, words, setWords, color, setColor }: HomeProps) {
+  const label = `${t.order.name}: ${words || t.home.onCake}`;
   return (
     <>
       <section className="overflow-hidden pb-16 lg:pb-24">
@@ -23,7 +25,7 @@ export function HomeBox({ t, cakes, words, setWords }: HomeProps) {
             <Link to="/order" className="button">
               {t.nav.order}
             </Link>
-            <Link to="/menu" className="button outline border-brand! text-brand!">
+            <Link to="/menu" className="button outline border-brand! text-brand! hover:bg-brand! hover:text-on-brand!">
               {t.home.menu}
             </Link>
           </div>
@@ -107,9 +109,11 @@ export function HomeBox({ t, cakes, words, setWords }: HomeProps) {
             {t.home.howHeading}
           </h2>
           <div className="mx-auto w-full max-w-md">
-            <CakeBox name={words || t.home.onCake} label={`${t.order.name}: ${words || t.home.onCake}`} />
+            <Cake3d name={words || t.home.onCake} color={color} label={label} boxed={true}>
+              <CakeBox name={words || t.home.onCake} color={color} label={label} />
+            </Cake3d>
           </div>
-          <WordsForm words={words} setWords={setWords} />
+          <WordsForm words={words} setWords={setWords} color={color} setColor={setColor} />
         </div>
       </section>
 

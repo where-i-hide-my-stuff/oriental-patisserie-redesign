@@ -57,6 +57,8 @@ the free database after about a month. Two-factor login for admins is off there:
 | Price on a picture                                        | `web/src/Price.tsx`                                                                            |
 | Videos: when they play and when only the picture shows    | `web/src/Clip.tsx`, files in `web/public/video`                                                |
 | Christmas part of the home page (December 1 to January 6) | `web/src/Christmas.tsx`                                                                        |
+| The 3D cake: when it loads, its buttons | `web/src/Cake3d.tsx` |
+| The 3D cake: shapes, light, movement (three.js) | `web/src/cakeScene.ts` |
 | Questions on the home page                                | `web/src/Doubts.tsx`                                                                           |
 | The WhatsApp message                                      | `web/src/whatsapp.ts`                                                                          |
 | Signing in, for everyone                                  | `web/src/SignIn.tsx`, `EmailLink.tsx`, `useAccount.tsx`                                        |

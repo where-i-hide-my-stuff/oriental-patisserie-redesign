@@ -26,7 +26,7 @@ export function Doubts() {
               href={whatsappLink(t.message.question)}
               target="_blank"
               rel="noreferrer"
-              className="button outline border-brand! text-brand!"
+              className="button outline border-brand! text-brand! hover:bg-brand! hover:text-on-brand!"
             >
               {t.menu.ask}
             </a>
